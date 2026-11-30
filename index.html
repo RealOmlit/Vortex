@@ -2,7 +2,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vortext V2</title>
+  <title>Vortex V2</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
   
   
@@ -98,16 +98,17 @@ body {
 
 #boot-content { 
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    text-align: center; z-index: 2; width: 100%;
+    text-align: center; z-index: 5; width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 
 .boot-logo {
     font-family: var(--font-header);
-    font-size: 3rem;
+    font-size: 4rem;
     color: #fff;
-    letter-spacing: 10px;
+    letter-spacing: 14px;
     margin-bottom: 10px;
-    text-shadow: 0 0 30px rgba(255,255,255,0.2);
+    text-shadow: 0 0 40px rgba(255,255,255,0.35);
 }
 
 .boot-sub {
@@ -851,7 +852,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 }
 .config__input-sm:focus, .config__select:focus { border-color: #888; }
 
-/* ==================== Vortext // Hub (merged from MacVG) ==================== */
+/* ==================== Vortex // Hub (merged from MacVG) ==================== */
 #hub { min-height: 100%; padding: 30px 40px 60px; }
 .hub-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 40px 0 25px; }
 .hub-title { font-family: 'Orbitron', sans-serif; font-size: 42px; background: linear-gradient(90deg, #fff, #e18b09); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 4px; font-weight: 900; }
@@ -891,7 +892,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
     .hub-hero { padding: 20px 0 15px; }
 }
 
-/* ==================== CINE // GAME WINDOW (merged from MacVG) ==================== */
+/* ==================== VORTEX // GAME WINDOW (merged from MacVG) ==================== */
 .window.hub-window .win-body { overflow-y: auto; overflow-x: hidden; }
 .window.hub-window .win-body::-webkit-scrollbar { width: 8px; }
 .window.hub-window .win-body::-webkit-scrollbar-thumb { background: #444; border-radius: 8px; }
@@ -929,9 +930,9 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 <section id="boot-layer" aria-label="System Boot Sequence">
   <div id="boot-content">
-    <h1 class="boot-logo">VORTEXT</h1>
-    <p class="boot-sub">Vortext Hub Softwares // V2</p>
-    <button id="boot-btn" onclick="startBootSequence()" tabindex="1">Enter CINE</button>
+    <h1 class="boot-logo">VORTEX</h1>
+    <p class="boot-sub">Vortex Hub Softwares // V2</p>
+    <button id="boot-btn" onclick="startBootSequence()" tabindex="1">Enter Vortex</button>
     <div class="boot__hint">Double-Tap ENTER to skip sequence</div>
   </div>
   <video id="boot-video" playsinline aria-hidden="true"><source src="Videos/Boot.mp4" type="video/mp4"></video>
@@ -1090,7 +1091,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 <aside id="ciri-window" aria-label="Ciri AI Assistant">
   <div id="ciri-boot-screen">
     <div id="boot-ciri-text" class="boot-ciri">CIRI.</div>
-    <div id="boot-sub-text" class="boot-sub">Vortext Hub SOFTWARES</div>
+    <div id="boot-sub-text" class="boot-sub">Vortex Hub SOFTWARES</div>
     <div id="boot-loader" class="boot-loader">
       <div id="boot-spinner" class="spinner"></div>
       <div id="boot-status-text" class="boot-status">Connecting To Gemini...</div>
@@ -1247,7 +1248,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
       <div class="config__text"><strong>Tab Cloak</strong><small>Disguises the OS tab name and icon</small></div>
     </div>
     <select class="config__select" id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-      <option value="none">None (Vortext)</option>
+      <option value="none">None (Vortex)</option>
       <option value="google">Google</option>
       <option value="drive">Google Drive</option>
       <option value="canvas">Canvas</option>
@@ -1285,7 +1286,7 @@ window.__macvgGames = [{"id":2,"name":"1v1.LOL","category":"action","popularity"
 var _devBuildVer = "3.0.1";
 
 var APPS = {
-    'cine': {title: 'Vortext // Hub', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
+    'cine': {title: 'Vortex // Hub', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
     'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
     'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
     'web': {title: 'Cine-Web', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
@@ -1363,7 +1364,7 @@ window.updateSysSetting = function(key, value) {
 };
 
 var cloaks = {
-    none: {title: "Vortext", icon: ""},
+    none: {title: "Vortex", icon: ""},
     google: {title: "Google", icon: "https://www.google.com/favicon.ico"},
     drive: {title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"},
     canvas: {title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico"},
@@ -1390,7 +1391,7 @@ function applyCloak() {
         n.href = sel.icon;
         document.getElementsByTagName('head')[0].appendChild(n);
     } else {
-        document.title = "Vortext";
+        document.title = "Vortex";
     }
 }
 setInterval(applyCloak, 2000);
@@ -1725,7 +1726,7 @@ function updateSidebarData() {
                     let lsub = document.getElementById('last-game-sub');
                     let licon = document.getElementById('last-game-icon');
                     if(lg) lg.innerText = g.name;
-                    if(lsub) lsub.innerText = "Vortext // Hub";
+                    if(lsub) lsub.innerText = "Vortex // Hub";
                     if(licon && g.link) licon.src = g.link + (g.thumb || "splash.png");
                 }
             }
@@ -2058,7 +2059,7 @@ function openWindow(id) {
                     <div class="setting-card">
                         <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
                         <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (Vortext)</option>
+                            <option value="none">None (Vortex)</option>
                             <option value="google">Google</option>
                             <option value="drive">Google Drive</option>
                             <option value="canvas">Canvas</option>
@@ -2863,7 +2864,7 @@ requestAnimationFrame(chkFps);</script>
 <template id="cine-hub-template">
   <div id="hub">
     <header class="hub-hero">
-      <h1 class="hub-title">WELCOME TO VORTEXT!</h1>
+      <h1 class="hub-title">WELCOME TO VORTEX!</h1>
       <p class="hub-sub">Fun, redefined: hundreds of free online games. Endless fun. Infinite possibilities.</p>
       <div class="hub-search">
         <i class="fas fa-search hub-s-icon"></i>
@@ -2917,7 +2918,7 @@ requestAnimationFrame(chkFps);</script>
       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5598129470490010" data-ad-slot="3087664545" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
 
-    <footer class="hub-footer">© <span id="hub-year">2026</span> VORTEXT // MACVG — ALL RIGHTS RESERVED</footer>
+    <footer class="hub-footer">© <span id="hub-year">2026</span> VORTEX // MACVG — ALL RIGHTS RESERVED</footer>
   </div>
 </template>
 

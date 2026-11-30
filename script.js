@@ -2,7 +2,7 @@ var _SYSTEM_PATHS = ["C:/Windows/System32/kernel32.dll", "/var/www/html/vortext/
 var _devBuildVer = "3.0.1";
 
 var APPS = {
-    'cine': {title: 'Vortext // Hub', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
+    'cine': {title: 'Vortex // Hub', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
     'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
     'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
     'web': {title: 'Cine-Web', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
@@ -80,7 +80,7 @@ window.updateSysSetting = function(key, value) {
 };
 
 var cloaks = {
-    none: {title: "Vortext", icon: ""},
+    none: {title: "Vortex", icon: ""},
     google: {title: "Google", icon: "https://www.google.com/favicon.ico"},
     drive: {title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"},
     canvas: {title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico"},
@@ -107,7 +107,7 @@ function applyCloak() {
         n.href = sel.icon;
         document.getElementsByTagName('head')[0].appendChild(n);
     } else {
-        document.title = "Vortext";
+        document.title = "Vortex";
     }
 }
 setInterval(applyCloak, 2000);
@@ -442,7 +442,7 @@ function updateSidebarData() {
                     let lsub = document.getElementById('last-game-sub');
                     let licon = document.getElementById('last-game-icon');
                     if(lg) lg.innerText = g.name;
-                    if(lsub) lsub.innerText = "Vortext // Hub";
+                    if(lsub) lsub.innerText = "Vortex // Hub";
                     if(licon && g.link) licon.src = g.link + (g.thumb || "splash.png");
                 }
             }
@@ -775,7 +775,7 @@ function openWindow(id) {
                     <div class="setting-card">
                         <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
                         <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (Vortext)</option>
+                            <option value="none">None (Vortex)</option>
                             <option value="google">Google</option>
                             <option value="drive">Google Drive</option>
                             <option value="canvas">Canvas</option>
