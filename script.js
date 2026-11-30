@@ -1,8 +1,8 @@
-var _SYSTEM_PATHS = ["C:/Windows/System32/kernel32.dll", "/var/www/html/cine-os/", "https://cine-os.local/api/v1/auth"];
+var _SYSTEM_PATHS = ["C:/Windows/System32/kernel32.dll", "/var/www/html/vortext/", "https://vortext.local/api/v1/auth"];
 var _devBuildVer = "3.0.1";
 
 var APPS = {
-    'cine': {title: 'CINE // HUB', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
+    'cine': {title: 'Vortext // Hub', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
     'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
     'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
     'web': {title: 'Cine-Web', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
@@ -80,7 +80,7 @@ window.updateSysSetting = function(key, value) {
 };
 
 var cloaks = {
-    none: {title: "Cine-OS", icon: ""},
+    none: {title: "Vortext", icon: ""},
     google: {title: "Google", icon: "https://www.google.com/favicon.ico"},
     drive: {title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"},
     canvas: {title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico"},
@@ -107,7 +107,7 @@ function applyCloak() {
         n.href = sel.icon;
         document.getElementsByTagName('head')[0].appendChild(n);
     } else {
-        document.title = "Cine-OS";
+        document.title = "Vortext";
     }
 }
 setInterval(applyCloak, 2000);
@@ -442,7 +442,7 @@ function updateSidebarData() {
                     let lsub = document.getElementById('last-game-sub');
                     let licon = document.getElementById('last-game-icon');
                     if(lg) lg.innerText = g.name;
-                    if(lsub) lsub.innerText = "Cine // Hub";
+                    if(lsub) lsub.innerText = "Vortext // Hub";
                     if(licon && g.link) licon.src = g.link + (g.thumb || "splash.png");
                 }
             }
@@ -618,6 +618,60 @@ function initHub() {
     hFetch();
 }
 
+function getAppFor(id) {
+    if(id.indexOf('cine-game-') === 0) {
+        let gid = id.slice('cine-game-'.length);
+        let g = (window.__macvgGames || []).find(function(x){ return String(x.id) === String(gid); });
+        if(g) {
+            return {title: g.name, path: g.link, icon: g.link + (g.thumb || 'splash.png'), pinned: false, gameId: g.id, internal: false};
+        }
+        return {title: 'Game', path: '', icon: '', pinned: false, gameId: gid, internal: false};
+    }
+    let app = APPS[id];
+    if(app) return app;
+    return {title: id, path: 'script/Apps/Web/index.html', icon: '', pinned: false, internal: false};
+}
+
+window.openGameApp = function(id) {
+    openWindow('cine-game-' + id);
+};
+
+function gameToolbarAction(id, action) {
+    let win = document.getElementById('win-' + id);
+    if(action === 'fav') {
+        let gid = id.slice('cine-game-'.length);
+        let favs = [];
+        try { favs = JSON.parse(localStorage.getItem('favorites')) || []; } catch(e) {}
+        let idx = favs.map(String).indexOf(String(gid));
+        let nowFav = (idx === -1);
+        if(nowFav) favs.push(gid); else favs.splice(idx, 1);
+        try { localStorage.setItem('favorites', JSON.stringify(favs)); } catch(e) {}
+        if(win) {
+            let tb = win.querySelector('.game-toolbar');
+            if(tb) {
+                let btn = tb.querySelector('.gt-btn[data-act="fav"]');
+                if(btn) btn.classList.toggle('fav-active', nowFav);
+            }
+        }
+        return;
+    }
+    if(action === 'fs') {
+        let w = document.getElementById('win-' + id);
+        if(w && typeof w.requestFullscreen === 'function') {
+            if(document.fullscreenElement) { document.exitFullscreen(); }
+            else { w.requestFullscreen(); }
+        }
+        return;
+    }
+    if(action === 'share') {
+        let g = (window.__macvgGames || []).find(function(x){ return String(x.id) === String(id.slice('cine-game-'.length)); });
+        let shareUrl = g ? (g.link || '') : '';
+        if(shareUrl && navigator.share) { navigator.share({title: g ? g.name : 'Game', url: shareUrl}); }
+        else if(shareUrl) { try { navigator.clipboard.writeText(shareUrl); } catch(e) {} }
+        return;
+    }
+}
+
 function openWindow(id) {
     let m = document.getElementById('start-menu');
     if(m) {
@@ -721,7 +775,7 @@ function openWindow(id) {
                     <div class="setting-card">
                         <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
                         <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (Cine-OS)</option>
+                            <option value="none">None (Vortext)</option>
                             <option value="google">Google</option>
                             <option value="drive">Google Drive</option>
                             <option value="canvas">Canvas</option>
