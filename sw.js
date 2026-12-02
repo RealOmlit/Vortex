@@ -1,11 +1,11 @@
-const CACHE_NAME = 'vortex-shell-v1';
+const CACHE_NAME = 'vortex-shell-v2';
 const BASE_URL = new URL('./', self.registration.scope);
 const PRECACHE_URLS = [
   new URL('index.html', BASE_URL).href,
   new URL('manifest.webmanifest', BASE_URL).href,
   new URL('script/Apps/Cine/games.json', BASE_URL).href,
-  new URL('script/Apps/Offline/index.html', BASE_URL).href,
-  new URL('script/Apps/Offline/icon.svg', BASE_URL).href
+  new URL('script/Apps/Video/index.html', BASE_URL).href,
+  new URL('script/Apps/Icons/play.svg', BASE_URL).href
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,7 +1,7 @@
 {
   "name": "Vortex",
   "short_name": "Vortex",
-  "description": "Your personal desktop and offline-ready arcade.",
+  "description": "Your personal desktop, game catalog, and embedded video player.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "theme_color": "#080b12",
   "icons": [
     {
-      "src": "./script/Apps/Offline/icon.svg",
+      "src": "./script/Apps/Icons/play.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
