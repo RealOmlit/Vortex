@@ -29,4 +29,6 @@ site.
 - `sw.js` and `manifest.webmanifest` — offline shell caching and app install metadata.
 - `script/Apps/Cine/games.json` — game catalog.
 - `script/Apps/Offline/` — self-contained offline games and app icon.
-- `Videos/` — optional desktop, lock-screen, and boot media.
+- `script/Apps/Video/` — embedded local video player.
+- `script/Apps/Icons/` — distinct desktop dock logos.
+- `Videos/` — desktop, lock-screen, and boot media; Rainy City is the animated desktop default.
