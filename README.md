@@ -1,24 +1,32 @@
-VORTEX // MACVG — MERGED BUILD (MEGA INDEX)
+# Vortex
 
-This is the fully merged Vortex + MacVG build.
+Vortex combines a desktop-style home screen, a searchable game catalog, and an
+offline-ready arcade in one static web app.
 
-THE BUILD:
-- A single self-contained `index.html` (the MEGA file) — Vortex UI + MacVG gaming hub in one file.
-- All CSS is inlined (`<style>` block), all JS is inlined (`<script>` blocks), and the full
-  MacVG games library is embedded into the page (`window.__macvgGames = [...]`).
-- Runtime assets still referenced: CDN fonts/icon (Orbitron, Rajdhani, Font Awesome, MathJax, marked)
-  and local media (`Videos/*.mp4`, `Netflix.mp4`).
+## Run
 
-WHAT IT INCLUDES:
-- Vortex UI: boot sequence, lock screen, wallpapers, dock, start menu, app windows, context menus,
-  media player, Ciri assistant, settings, toasts.
-- MacVG content: Vortex // Hub app (hero, search, sort, filters, favorites, random, game grid) living in
-  `<template id="cine-hub-template">`, game windows (`win-cine-game-<id>`) with favorite/share/fullscreen.
+Serve this folder over HTTP or HTTPS and open the site in a modern browser.
+Service workers are not available when opening `index.html` directly as a
+`file://` URL. GitHub Pages provides the HTTPS origin required for offline
+installation.
 
-HOW TO RUN:
-- Open `index.html` directly in a browser (static site, no build step needed).
+On the first visit, let the page finish loading so Vortex can cache its shell,
+catalog data, and offline arcade. After that, the shell, catalog, and the
+included games remain available without a connection. Add Vortex to your
+device's home screen to launch it like an app.
 
-MERGE NOTES:
-- Vortex UI: `index.html`, `style.css`, `script.js`.
-- MacVG content: `script/Apps/Cine/games.json` + hub logic in `script.js`.
-- Current deployable entry: single `index.html` (MEGA).
+## Games and offline support
+
+Vortex Offline Arcade includes 2048, Snake, and two-player Tic-tac-toe. These
+games run locally and do not need a network connection. The larger catalog
+contains games hosted by third parties; those games and their media may need
+internet access and cannot be made reliably playable offline by this static
+site.
+
+## Project layout
+
+- `index.html` — Vortex desktop and game hub.
+- `sw.js` and `manifest.webmanifest` — offline shell caching and app install metadata.
+- `script/Apps/Cine/games.json` — game catalog.
+- `script/Apps/Offline/` — self-contained offline games and app icon.
+- `Videos/` — optional desktop, lock-screen, and boot media.

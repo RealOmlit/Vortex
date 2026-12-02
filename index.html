@@ -2,7 +2,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vortex V2</title>
+  <title>Vortex</title>
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Vortex is your personal desktop and game hub, with offline-ready arcade games.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./script/Apps/Offline/icon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
   
   
@@ -909,7 +913,41 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 .gt-btn.fav-active { background: #e18b09; border-color: #e18b09; color: #fff; }
 .window.game-window .win-body iframe { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; border: none; display: block; }
 .window.game-window:fullscreen { background: #000; }
-.window.game-window:fullscreen .game-toolbar { display: none; }</style>
+.window.game-window:fullscreen .game-toolbar { display: none; }
+
+:root {
+  --vortex-accent: #8b7bff;
+  --vortex-cyan: #62e8f4;
+  --vortex-panel: rgba(15, 20, 34, .82);
+}
+body { background: radial-gradient(ellipse at 18% 0%, #171b38 0%, #090b13 42%, #050609 100%); }
+.boot-logo { color: #e9eaff; text-shadow: 0 0 28px rgba(139,123,255,.55), 0 0 70px rgba(98,232,244,.18); }
+.boot-sub { color: #a7add0; }
+.hub-window { border: 1px solid rgba(139,123,255,.35); box-shadow: 0 30px 100px rgba(0,0,0,.65), 0 0 40px rgba(98,232,244,.08); }
+.hub-hero { position: relative; overflow: hidden; padding: 48px 20px 34px; border: 1px solid rgba(255,255,255,.08); border-radius: 24px; background: radial-gradient(ellipse at 50% 0%, rgba(139,123,255,.22), transparent 68%), linear-gradient(135deg, rgba(20,25,46,.94), rgba(11,14,24,.92)); }
+.hub-title { background-image: linear-gradient(105deg, #fff 12%, #bdb4ff 52%, #70e9f2 100%); }
+.hub-sub { max-width: 680px; color: #a4abc3; text-transform: none; letter-spacing: .5px; }
+.hub-search { background: rgba(6,9,17,.75); border-color: rgba(167,176,220,.2); border-radius: 14px; }
+.hub-search:focus-within { border-color: rgba(98,232,244,.7); box-shadow: 0 0 0 3px rgba(98,232,244,.1); }
+.hub-random, .hub-load { border-color: rgba(139,123,255,.55); background: rgba(139,123,255,.12); }
+.hub-random:hover, .hub-load:hover { border-color: var(--vortex-cyan); color: var(--vortex-cyan); box-shadow: 0 0 24px rgba(98,232,244,.14); }
+.hub-status { display: inline-flex; align-items: center; gap: 9px; color: #bbc3db; font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+.hub-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #64e6a4; box-shadow: 0 0 12px rgba(100,230,164,.75); }
+.hub-status.offline::before { background: #ffc96b; box-shadow: 0 0 12px rgba(255,201,107,.65); }
+.hub-card { border-color: rgba(255,255,255,.12); background-color: #111629; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.hub-card:hover { transform: translateY(-5px) scale(1.025); border-color: rgba(98,232,244,.65); box-shadow: 0 16px 38px rgba(0,0,0,.5), 0 0 24px rgba(98,232,244,.12); }
+.hub-card--offline { background: radial-gradient(circle at 75% 20%, rgba(98,232,244,.3), transparent 40%), linear-gradient(145deg, #252250, #101522) !important; }
+.hub-card-offline-label { position: absolute; z-index: 3; top: 9px; right: 9px; padding: 4px 7px; border: 1px solid rgba(98,232,244,.4); border-radius: 6px; background: rgba(7,12,22,.75); color: #8df2f5; font: 700 9px/1 system-ui,sans-serif; letter-spacing: 1px; }
+.hub-section-head { border-color: rgba(255,255,255,.1); }
+.hub-select { border-color: rgba(167,176,220,.22); background: #111526; }
+.hub-ad { display: none; }
+.hub-footer { color: #747d98; }
+.vortex-game-note { max-width: 800px; margin: 18px auto 0; color: #7f89a6; font-size: 13px; line-height: 1.5; text-align: center; }
+@media (max-width: 750px) {
+  .hub-hero { padding: 28px 14px 22px; border-radius: 17px; }
+  .hub-sub { font-size: 15px; }
+  .hub-status { font-size: 12px; }
+}</style>
 </head>
 
 <body id="desktop-area" role="application">
@@ -931,7 +969,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 <section id="boot-layer" aria-label="System Boot Sequence">
   <div id="boot-content">
     <h1 class="boot-logo">VORTEX</h1>
-    <p class="boot-sub">Vortex Hub Softwares // V2</p>
+    <p class="boot-sub">Your personal desktop // Ready offline</p>
     <button id="boot-btn" onclick="startBootSequence()" tabindex="1">Enter Vortex</button>
     <div class="boot__hint">Double-Tap ENTER to skip sequence</div>
   </div>
@@ -1286,15 +1324,16 @@ window.__macvgGames = [{"id":2,"name":"1v1.LOL","category":"action","popularity"
 var _devBuildVer = "3.0.1";
 
 var APPS = {
-    'cine': {title: 'Vortex // Hub', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
-    'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
-    'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
-    'web': {title: 'Cine-Web', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
-    'settings': {title: 'CONFIG', internal: true, icon: 'https://cdn.iconscout.com/icon/free/png-256/free-apple-settings-icon-svg-download-png-493162.png', pinned: true},
+    'cine': {title: 'Vortex Arcade', path: 'script/Apps/Cine/index.html', icon: 'script/Apps/Offline/icon.svg', pinned: true},
+    'term': {title: 'Vortex Music', path: 'script/Apps/Spotify/index.html', icon: 'script/Apps/Offline/icon.svg', pinned: true},
+    'files': {title: 'Vortex Play', path: 'script/Apps/Ps5/index.html', icon: 'script/Apps/Offline/icon.svg', pinned: true},
+    'web': {title: 'Vortex Browser', path: 'script/Apps/Web/index.html', icon: 'script/Apps/Offline/icon.svg', pinned: true},
+    'settings': {title: 'Vortex Settings', internal: true, icon: 'script/Apps/Offline/icon.svg', pinned: true},
+    'offline': {title: 'Vortex Offline Arcade', path: 'script/Apps/Offline/index.html', icon: 'script/Apps/Offline/icon.svg', pinned: true},
     'discord': {title: 'Discord', path: 'script/Apps/Discord/index.html', icon: 'https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png', pinned: false},
     'roblox': {title: 'Roblox', path: 'script/Apps/Roblox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9KvNyFWMg_bjo_q_1IVLKFWbfCeonn2qDow&s', pinned: false},
     'android': {title: 'Android', path: 'script/Apps/Android/index.html', icon: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/android-icon.png', pinned: false},
-    'ciniai': {title: 'Cini AI', path: 'script/Apps/Cini/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkLXhvns5Rrdf-XBNlWcPIRh0hlJfWnEtBWg&s', pinned: false},
+    'ciniai': {title: 'Vortex AI', path: 'script/Apps/Cini/index.html', icon: 'script/Apps/Offline/icon.svg', pinned: false},
     'VM': {title: 'Windows Virtual-Machine', path: 'script/Apps/VM/index.html', icon: 'https://static1.squarespace.com/static/68e69c83884dc82cc035a923/69454e29c6db7516b2566fca/69454e32c6db7516b256749a/1766149682532/Virtualbox_logo.png?format=original', pinned: false},
     'crunchyroll': {title: 'CrunchyRoll', path: 'script/Apps/Crunchy/index.html', icon: 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/a0a4547a-06c5-4740-b87a-ca9c4fa0171e/dduaesk-2b3e85d2-3116-4eb5-8260-f413d1fc670e.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9hMGE0NTQ3YS0wNmM1LTQ3NDAtYjg3YS1jYTljNGZhMDE3MWUvZGR1YWVzay0yYjNlODVkMi0zMTE2LTRlYjUtODI2MC1mNDEzZDFmYzY3MGUucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.vReffTSSKpde4w8EwFxz_CttxlLay8fXOq0goYh6rsg', pinned: false},
     'Geforce': {title: 'GEFORCE NOW', path: 'script/Apps/Geforce/index.html', icon: 'https://play-lh.googleusercontent.com/_-b_HQXrVyyhZSHj_BoE9u_-cxkcHDH_yLX5rDjJsFMIfsCNQs9F3QP4JvEFcWaSIz0=w240-h480-rw', pinned: false},
@@ -1601,7 +1640,7 @@ window.unlockSystem = function() {
             if(bV.style.display !== 'none') bV.play().catch(function(e){});
         }
         if(!welcomeShown) {
-            showNotification("Welcome To Cine V2", "Checkout Settings for FAQ!");
+            showNotification("Welcome To Vortex", "Check Settings for tips and help.");
             welcomeShown = true;
         }
     }, 600);
@@ -1641,7 +1680,7 @@ function initWallpapers() {
         applyMediaToElements("Videos/green.mp4", lV, lI, false);
     }
     
-    updateWallpaperLoop();
+    applySystemSettings();
     let wChk = document.getElementById('wp-loop-chk');
     if(wChk) wChk.checked = sysConfig.wpLoop;
 }
@@ -1654,6 +1693,22 @@ function updateWallpaperLoop() {
     if(!sysConfig.optBg && isDesktopActive && bV && bV.paused && bV.style.display !== 'none') {
         bV.play().catch(function(e){});
     }
+}
+
+function applySystemSettings() {
+    let bV = document.getElementById('bg-video');
+    let bI = document.getElementById('bg-img');
+    if(!bV || !bI) return;
+
+    if(sysConfig.optBg) {
+        bV.pause();
+        bV.style.display = 'none';
+        bI.style.display = 'none';
+    } else if(bV.style.display === 'none' && bI.style.display === 'none') {
+        let wallpaper = wallpaperRegistry[sysConfig.homeWallpaper];
+        if(wallpaper) applyMediaToElements(wallpaper.url, bV, bI, true);
+    }
+    updateWallpaperLoop();
 }
 
 function updateClock() {
@@ -1810,7 +1865,10 @@ function toggleApp(id) {
 }
 
 function initHub() {
-    var hGames = window.__macvgGames || [];
+    var offlineGame = {id: 'vortex-offline-arcade', name: 'Vortex Offline Arcade', category: 'casual', link: 'script/Apps/Offline/index.html', featured: true, download: true, offline: true};
+    var embeddedGames = Array.isArray(window.__macvgGames) ? window.__macvgGames : [];
+    var hGames = [offlineGame].concat(embeddedGames);
+    window.__macvgGames = hGames;
     var hState = { search: "", sort: "a", filter: "all", favorites: [], visible: 50 };
 
     function hGetFavorites() { try { return JSON.parse(localStorage.getItem('favorites')) || []; } catch(e) { return []; } }
@@ -1822,6 +1880,7 @@ function initHub() {
         if(hState.filter === "strategy" && game.category !== "strategy") return false;
         if(hState.filter === "casual" && game.category !== "casual") return false;
         if(hState.filter === "driving" && game.category !== "driving") return false;
+        if(hState.filter === "offline" && !game.offline) return false;
         if(hState.filter === "download" && !game.download) return false;
         if(hState.search) { var q = hState.search.toLowerCase(); if(!(game.name || "").toLowerCase().includes(q)) return false; }
         return true;
@@ -1831,7 +1890,13 @@ function initHub() {
         var arr = list.slice();
         if(hState.sort === "a") arr.sort(function(a,b){ return (a.name || "").localeCompare(b.name || ""); });
         if(hState.sort === "c") arr.sort(function(a,b){ return (a.category || "").localeCompare(b.category || ""); });
-        if(hState.sort === "r") arr.sort(function(a,b){ return new Date(a.releaseDate) - new Date(b.releaseDate); });
+        if(hState.sort === "r") arr.sort(function(a,b){
+            var aDate = Date.parse(a.releaseDate || "");
+            var bDate = Date.parse(b.releaseDate || "");
+            if(Number.isNaN(aDate)) return Number.isNaN(bDate) ? 0 : 1;
+            if(Number.isNaN(bDate)) return -1;
+            return aDate - bDate;
+        });
         return arr;
     }
 
@@ -1840,8 +1905,16 @@ function initHub() {
         c.type = 'button';
         c.className = 'hub-card';
         c.setAttribute('data-id', g.id);
-        c.style.backgroundImage = 'linear-gradient(rgba(40,40,40,0.2), rgba(20,20,20,0.9)), url("' + (g.link + g.thumb) + '")';
-        c.innerHTML = '<span class="hub-card-name">' + (g.name || '') + '</span>';
+        if(g.offline) {
+            c.classList.add('hub-card--offline');
+            c.innerHTML = '<span class="hub-card-offline-label">OFFLINE</span>';
+        } else {
+            c.style.backgroundImage = 'linear-gradient(rgba(40,40,40,0.2), rgba(20,20,20,0.9)), url("' + (g.link + g.thumb) + '")';
+        }
+        var name = document.createElement('span');
+        name.className = 'hub-card-name';
+        name.textContent = g.name || 'Untitled game';
+        c.appendChild(name);
         c.addEventListener('click', function(e) { e.preventDefault(); hOpenGame(g.id); });
         return c;
     }
@@ -1871,15 +1944,35 @@ function initHub() {
 
     function hFetch() {
         fetch('script/Apps/Cine/games.json')
-            .then(function(r){ return r.json(); })
+            .then(function(r){
+                if(!r.ok) throw new Error('Game catalog request failed: ' + r.status);
+                return r.json();
+            })
             .then(function(d){
-                hGames = (d && d.games) ? d.games : [];
+                hGames = [offlineGame].concat((d && Array.isArray(d.games)) ? d.games : []);
                 window.__macvgGames = hGames;
                 hState.favorites = hGetFavorites();
                 hState.visible = 50;
                 hRender();
+                updateHubStatus();
             })
-            .catch(function(){ hGames = []; window.__macvgGames = []; hState.favorites = hGetFavorites(); hState.visible = 50; hRender(); });
+            .catch(function(error){
+                hGames = [offlineGame].concat(embeddedGames);
+                window.__macvgGames = hGames;
+                hState.favorites = hGetFavorites();
+                hState.visible = 50;
+                hRender();
+                updateHubStatus('Showing the built-in catalog. Vortex Offline Arcade is ready to play.');
+                console.warn('Vortex is using its embedded game catalog because the local catalog could not be loaded.', error);
+            });
+    }
+
+    function updateHubStatus(message) {
+        var status = document.getElementById('hub-status');
+        if(!status) return;
+        var online = navigator.onLine;
+        status.classList.toggle('offline', !online);
+        status.textContent = message || (online ? 'Online catalog available · Offline Arcade always works' : 'Offline mode · Play Vortex Offline Arcade');
     }
 
     var searchInput = document.getElementById('hub-search-input');
@@ -1892,11 +1985,16 @@ function initHub() {
 
     searchInput.addEventListener('input', function(e){ hState.search = e.target.value; hRender(); });
     clearBtn.addEventListener('click', function(){ hState.search = ""; searchInput.value = ""; hRender(); });
-    randomBtn.addEventListener('click', function(){ if(hGames.length > 0) hOpenGame(hGames[Math.floor(Math.random() * hGames.length)].id); });
+    randomBtn.addEventListener('click', function(){
+        var choices = navigator.onLine ? hGames : hGames.filter(function(game){ return game.offline; });
+        if(choices.length > 0) hOpenGame(choices[Math.floor(Math.random() * choices.length)].id);
+    });
     loadBtn.addEventListener('click', function(){ hState.visible = hState.visible + 50; hRender(); });
     clearFavsBtn.addEventListener('click', function(){ var f = []; hState.favorites = f; try { localStorage.setItem('favorites', JSON.stringify(f)); } catch(e) {} hRender(); });
     sortSel.addEventListener('change', function(e){ hState.sort = e.target.value; hRender(); });
     filterSel.addEventListener('change', function(e){ hState.filter = e.target.value; hRender(); });
+    window.addEventListener('online', function(){ updateHubStatus(); });
+    window.addEventListener('offline', function(){ updateHubStatus(); });
 
     document.getElementById('hub-year').innerText = new Date().getFullYear();
     hFetch();
@@ -1907,7 +2005,7 @@ function getAppFor(id) {
         let gid = id.slice('cine-game-'.length);
         let g = (window.__macvgGames || []).find(function(x){ return String(x.id) === String(gid); });
         if(g) {
-            return {title: g.name, path: g.link, icon: g.link + (g.thumb || 'splash.png'), pinned: false, gameId: g.id, internal: false};
+            return {title: g.name, path: g.link, icon: g.offline ? 'script/Apps/Offline/icon.svg' : g.link + (g.thumb || 'splash.png'), pinned: false, gameId: g.id, internal: false};
         }
         return {title: 'Game', path: '', icon: '', pinned: false, gameId: gid, internal: false};
     }
@@ -1917,6 +2015,11 @@ function getAppFor(id) {
 }
 
 window.openGameApp = function(id) {
+    let game = (window.__macvgGames || []).find(function(item){ return String(item.id) === String(id); });
+    if(game && !game.offline && !navigator.onLine) {
+        showNotification("Internet required", "This game is hosted by a third party. Vortex Offline Arcade is always available.");
+        return;
+    }
     openWindow('cine-game-' + id);
 };
 
@@ -2039,7 +2142,7 @@ function openWindow(id) {
                     </style>
                 </head>
                 <body>
-                    <h2>SYSTEM CONFIGURATION</h2>
+                    <h2>VORTEX SETTINGS</h2>
                     <div class="setting-card">
                         <div class="setting-text"><b>Optimized Background</b><small>Disables video background</small></div>
                         <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
@@ -2848,7 +2951,8 @@ function chkFps() {
                 let lv = document.getElementById('lock-video');
                 if(bv) bv.pause();
                 if(lv) lv.pause();
-                showNotification("System Optimized", "Low FPS detected. Backgrounds paused.");
+                updateSysSetting('optBg', true);
+                showNotification("System Optimized", "Low FPS detected. Video backgrounds paused.");
             }
         } else {
             fLC = 0;
@@ -2864,11 +2968,12 @@ requestAnimationFrame(chkFps);</script>
 <template id="cine-hub-template">
   <div id="hub">
     <header class="hub-hero">
-      <h1 class="hub-title">WELCOME TO VORTEX!</h1>
-      <p class="hub-sub">Fun, redefined: hundreds of free online games. Endless fun. Infinite possibilities.</p>
+      <h1 class="hub-title">VORTEX ARCADE</h1>
+        <p class="hub-sub">A polished desktop for play, focus, and your favorite experiences.</p>
+        <div class="hub-status" id="hub-status" role="status" aria-live="polite">Checking connection…</div>
       <div class="hub-search">
         <i class="fas fa-search hub-s-icon"></i>
-        <input id="hub-search-input" type="text" placeholder="Search 500+ free online games" autocomplete="off">
+        <input id="hub-search-input" type="text" placeholder="Search games and experiences" autocomplete="off">
         <button class="hub-clear" id="hub-clear-btn" title="Clear search"><i class="fas fa-times"></i></button>
       </div>
       <button class="hub-random" id="hub-random-btn">RANDOM GAME</button>
@@ -2905,6 +3010,7 @@ requestAnimationFrame(chkFps);</script>
             <option value="strategy">Strategy</option>
             <option value="casual">Casual</option>
             <option value="driving">Driving</option>
+            <option value="offline">Offline</option>
             <option value="download">Downloadable</option>
           </select>
         </label>
@@ -2914,13 +3020,20 @@ requestAnimationFrame(chkFps);</script>
       <button class="hub-load" id="hub-load-btn">LOAD MORE</button>
     </section>
 
-    <div class="hub-ad">
-      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5598129470490010" data-ad-slot="3087664545" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
-
-    <footer class="hub-footer">© <span id="hub-year">2026</span> VORTEX // MACVG — ALL RIGHTS RESERVED</footer>
+    <p class="vortex-game-note">Vortex Offline Arcade is built in and playable without a connection. Other catalog games are hosted by third parties and may require internet access.</p>
+    <footer class="hub-footer">© <span id="hub-year">2026</span> VORTEX</footer>
   </div>
 </template>
+
+<script>
+if('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function(error) {
+            console.error('Vortex offline support could not be enabled.', error);
+        });
+    });
+}
+</script>
 
 </body>
 </html>
