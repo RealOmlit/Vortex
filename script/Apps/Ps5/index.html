@@ -7,13 +7,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --ps-bg: #0b0c10;
-            --ps-card: rgba(20, 20, 25, 0.7);
-            --ps-blue: #2b65f6;
-            --ps-glow: rgba(43, 101, 246, 0.6);
-            --text-main: #f0f0f0;
-            --text-muted: #888891;
-            --glass-border: rgba(255, 255, 255, 0.08);
+            --ps-bg: #080a12;
+            --ps-card: rgba(18, 22, 38, 0.72);
+            --ps-blue: #8175ff;
+            --ps-cyan: #62e8f4;
+            --ps-glow: rgba(129, 117, 255, 0.48);
+            --text-main: #f4f4ff;
+            --text-muted: #a3a8c1;
+            --glass-border: rgba(207, 216, 255, 0.13);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
@@ -30,19 +31,19 @@
         /* Redesigned Boot Screen */
         #boot-screen {
             position: fixed; inset: 0;
-            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            background: radial-gradient(ellipse at 50% 45%, #171a36 0%, #090a12 48%, #05060a 100%);
             z-index: 9999;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            transition: opacity 1.2s ease, visibility 1.2s;
+            transition: opacity .8s ease, visibility .8s;
         }
         .boot-logo-container { position: relative; display: flex; flex-direction: column; align-items: center; }
         .boot-logo {
-            font-size: 4.5rem; font-weight: 300; letter-spacing: 6px;
+            font-size: clamp(2.2rem, 7vw, 4.5rem); font-weight: 800; letter-spacing: .12em;
             color: #fff; display: flex; align-items: center; gap: 20px;
             opacity: 0; transform: scale(0.8);
             animation: cinematicPop 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
         }
-        .boot-logo i { color: var(--ps-blue); text-shadow: 0 0 20px var(--ps-glow); }
+        .boot-logo i { color: var(--ps-cyan); text-shadow: 0 0 20px var(--ps-glow); }
         .boot-line {
             margin-top: 30px; width: 200px; height: 2px; background: var(--ps-blue);
             box-shadow: 0 0 15px var(--ps-blue); border-radius: 2px;
@@ -68,12 +69,12 @@
             backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
             justify-content: center; align-items: center; flex-direction: column;
         }
-        .nav-modal-content { text-align: center; max-width: 600px; }
-        .nav-modal-content h2 { font-weight: 300; font-size: 28px; margin-bottom: 40px; }
-        .nav-options { display: flex; gap: 30px; justify-content: center; }
+        .nav-modal-content { text-align: center; max-width: 600px; padding: 38px; border: 1px solid var(--glass-border); border-radius: 26px; background: rgba(15,18,32,.78); box-shadow: 0 30px 100px #0009; }
+        .nav-modal-content h2 { font-weight: 750; font-size: 28px; margin-bottom: 30px; letter-spacing: -.04em; }
+        .nav-options { display: flex; gap: 18px; justify-content: center; }
         .nav-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
-            padding: 30px 40px; border-radius: 16px; color: white; cursor: pointer;
+            background: rgba(255,255,255,0.045); border: 1px solid var(--glass-border);
+            padding: 28px 30px; border-radius: 20px; color: white; cursor: pointer;
             transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; gap: 15px; width: 200px;
         }
         .nav-btn i { font-size: 40px; color: var(--text-muted); transition: 0.3s; }
@@ -87,56 +88,78 @@
         /* main layout */
         #app {
             width: 100%; height: 100%;
-            background-size: cover; background-position: center;
-            transition: background-image 0.8s ease;
-            display: flex; flex-direction: column; position: relative;
+            background: #080a12;
+            display: flex; flex-direction: column; position: relative; isolation: isolate; overflow: hidden;
         }
         #app::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at top, rgba(0,0,0,0.2) 0%, #000 95%);
-            z-index: 1; pointer-events: none;
+            background:
+                radial-gradient(ellipse at 18% 24%, rgba(86, 73, 205, .42), transparent 43%),
+                radial-gradient(ellipse at 82% 18%, rgba(28, 145, 177, .24), transparent 38%),
+                radial-gradient(ellipse at 60% 100%, rgba(84, 48, 150, .24), transparent 48%),
+                linear-gradient(145deg, #101324 0%, #080a12 58%, #101427 100%);
+            background-size: 140% 140%;
+            z-index: 0; pointer-events: none;
+            animation: ambientDrift 24s ease-in-out infinite alternate;
+        }
+        #app::after {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            opacity: .16;
+            background-image: linear-gradient(rgba(185, 193, 255, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(185, 193, 255, .08) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: linear-gradient(to bottom, black, transparent 85%);
+        }
+        @keyframes ambientDrift {
+            from { background-position: 0% 0%; }
+            to { background-position: 100% 70%; }
         }
 
         .top-bar {
-            height: 100px; display: flex; justify-content: space-between; align-items: center;
-            padding: 0 50px; z-index: 20; position: relative; flex-shrink: 0;
+            height: 92px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5.2vw; z-index: 20; position: relative; flex-shrink: 0;
+            border-bottom: 1px solid rgba(207, 216, 255, .08);
+            background: linear-gradient(180deg, rgba(8, 10, 18, .64), rgba(8, 10, 18, .08));
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         }
-        .tabs { display: flex; gap: 40px; align-items: center; margin-left: 20px; }
+        .tabs { display: flex; gap: clamp(18px, 3vw, 40px); align-items: center; margin-left: 0; }
         .tab { 
             font-size: 16px; color: var(--text-muted); cursor: pointer; 
-            transition: 0.3s; padding: 8px 0; position: relative; font-weight: 500;
+            transition: 0.3s; padding: 10px 0; position: relative; font-weight: 600;
         }
         .tab::after {
-            content: ''; position: absolute; bottom: -5px; left: 0; width: 0%; height: 2px;
-            background: white; transition: 0.3s;
+            content: ''; position: absolute; bottom: -1px; left: 0; width: 0%; height: 2px;
+            background: linear-gradient(90deg, var(--ps-blue), var(--ps-cyan)); transition: 0.3s;
+            box-shadow: 0 0 12px var(--ps-glow);
         }
         .tab.active { color: white; }
         .tab.active::after { width: 100%; }
         .tab.focused { color: white; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
         
-        .sys-icons { display: flex; gap: 25px; color: white; font-size: 18px; align-items: center; opacity: 0.8; }
-        .sys-icons span { font-size: 14px; font-weight: bold; margin-left: -10px; }
+        .sys-icons { display: flex; gap: 22px; color: white; font-size: 17px; align-items: center; opacity: 0.9; }
+        .sys-icons span { font-size: 13px; font-weight: 700; margin-left: -12px; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
         #input-toggle { transition: 0.3s; cursor: pointer; }
         #input-toggle:hover, #input-toggle.focused { color: var(--ps-blue); transform: scale(1.2); text-shadow: 0 0 10px var(--ps-glow); }
 
-        #content-area { flex: 1; position: relative; z-index: 10; display: flex; flex-direction: column; min-height: 0; }
+        #content-area { flex: 1; position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0; }
 
         /* Home View Extended */
         .home-scroll-view {
             display: flex; flex-direction: column; width: 100%; height: 100%;
             overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding-bottom: 60px;
+            scrollbar-gutter: stable;
         }
 
-        .game-info { padding: 0 70px; margin-bottom: 30px; margin-top: auto; transition: opacity 0.3s; min-height: 120px; flex-shrink: 0; }
-        .game-logo-text { font-size: 46px; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
-        .game-desc { color: var(--text-muted); font-size: 15px; max-width: 500px; line-height: 1.5; margin-bottom: 25px; }
+        .game-info { padding: 0 5.2vw; margin-bottom: 30px; margin-top: auto; transition: opacity 0.3s; min-height: 145px; flex-shrink: 0; }
+        .game-info::before { content: 'VORTEX PLAY  /  DISCOVER'; display: inline-flex; margin-bottom: 14px; color: var(--ps-cyan); font-size: 10px; font-weight: 800; letter-spacing: .22em; }
+        .game-logo-text { font-size: clamp(38px, 5vw, 64px); font-weight: 850; letter-spacing: -.055em; margin-bottom: 10px; line-height: 1.02; text-shadow: 0 5px 35px rgba(0,0,0,.4); }
+        .game-desc { color: #c1c5d8; font-size: 15px; max-width: 560px; line-height: 1.65; margin-bottom: 25px; }
         
         .play-btn {
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-            padding: 14px 40px; border-radius: 30px;
-            color: white; font-size: 16px; font-weight: 600; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 10px; transition: all 0.2s;
+            background: linear-gradient(110deg, #8277ff, #4eb9e8); border: 1px solid rgba(255,255,255,.35);
+            box-shadow: 0 8px 30px rgba(105, 99, 255, .28), inset 0 1px 0 rgba(255,255,255,.28);
+            padding: 14px 30px; border-radius: 14px;
+            color: white; font-size: 15px; font-weight: 750; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px; transition: all 0.22s ease;
         }
         
         body.mouse-mode .play-btn:hover, .play-btn.focused { 
@@ -144,36 +167,38 @@
         }
 
         .home-row { margin-bottom: 35px; flex-shrink: 0; }
-        .carousel-container { padding-left: 70px; overflow: visible; height: 190px; }
+        .carousel-container { padding: 4px 5.2vw 0; overflow: visible; height: 198px; }
         .carousel-track { display: flex; gap: 20px; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
         
         .card {
-            width: 140px; height: 140px; border-radius: 20px;
+            width: 140px; height: 140px; border-radius: 22px;
             background: var(--ps-card); border: 1px solid var(--glass-border);
             display: flex; justify-content: center; align-items: center;
-            transition: all 0.3s ease; flex-shrink: 0; position: relative; overflow: hidden; cursor: pointer;
+            transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; flex-shrink: 0; position: relative; overflow: hidden; cursor: pointer;
+            box-shadow: 0 12px 28px rgba(0,0,0,.24);
         }
-        .card-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.6; transition: 0.3s; }
+        .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255,255,255,.11), transparent 42%, rgba(5,7,17,.24)); pointer-events: none; }
+        .card-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.76; transition: transform .45s, opacity .3s; }
         .card i { font-size: 30px; color: white; z-index: 2; opacity: 0.5; }
         
         .card.active { 
-            width: 180px; height: 180px; border: 2px solid white; 
-            box-shadow: 0 10px 40px rgba(0,0,0,0.6); transform: translateY(-20px);
+            width: 180px; height: 180px; border: 2px solid rgba(255,255,255,.9);
+            box-shadow: 0 15px 48px rgba(0,0,0,.5), 0 0 28px var(--ps-glow); transform: translateY(-18px) scale(1.02);
         }
         .card.active .card-bg { opacity: 1; }
         .card.active i { opacity: 1; text-shadow: 0 0 15px rgba(255,255,255,0.5); }
         body.mouse-mode .card:hover:not(.active) { border-color: rgba(255,255,255,0.6); }
 
         .section-title { 
-            font-size: 24px; font-weight: 700; margin: 0 0 15px 70px; 
-            color: white; display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px; 
+            font-size: 20px; font-weight: 750; margin: 0 0 15px 5.2vw;
+            color: white; display: flex; align-items: center; gap: 10px; letter-spacing: -.03em;
         }
 
         /* Spinning Marquee Restored */
         .marquee-container { overflow: hidden; white-space: nowrap; width: 100%; position: relative; padding-top: 10px; padding-bottom: 20px; }
-        .marquee-track { display: inline-flex; gap: 20px; animation: scrollMarquee 45s linear infinite; padding-left: 70px; }
+        .marquee-track { display: inline-flex; gap: 18px; animation: scrollMarquee 55s linear infinite; padding-left: 5.2vw; }
         body.mouse-mode .marquee-track:hover { animation-play-state: paused; }
-        .marquee-card { width: 150px; height: 150px; border-radius: 16px; background-size: cover; background-position: center; border: 1px solid var(--glass-border); flex-shrink: 0; transition: transform 0.3s; cursor: pointer; }
+        .marquee-card { width: 150px; height: 150px; border-radius: 20px; background-size: cover; background-position: center; border: 1px solid var(--glass-border); flex-shrink: 0; transition: transform 0.3s, box-shadow .3s; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.24); }
         body.mouse-mode .marquee-card:hover, .marquee-card.focused { transform: scale(1.08) translateY(-5px); border-color: white; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
@@ -184,20 +209,21 @@
         }
         
         .store-top-layout {
-            display: flex; gap: 25px; margin: 20px 70px 40px 70px; flex-shrink: 0; height: 380px;
+            display: flex; gap: 20px; margin: 24px 5.2vw 38px; flex-shrink: 0; height: 360px;
         }
         
         .store-hero {
-            flex: 2; border-radius: 24px; position: relative; overflow: hidden;
+            flex: 2; border-radius: 28px; position: relative; overflow: hidden;
             display: flex; align-items: flex-end; padding: 40px;
             background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
             border: 1px solid var(--glass-border); cursor: pointer;
+            background-image: linear-gradient(130deg, rgba(20,25,48,.58), rgba(8,10,18,.9));
             transition: all 0.3s;
         }
         
         .store-random-box {
-            flex: 1; border-radius: 24px; position: relative; overflow: hidden;
-            background: var(--ps-card); border: 1px solid var(--ps-blue); cursor: pointer;
+            flex: 1; border-radius: 28px; position: relative; overflow: hidden;
+            background: var(--ps-card); border: 1px solid rgba(129,117,255,.55); cursor: pointer;
             display: flex; flex-direction: column; justify-content: flex-end; padding: 35px;
             transition: all 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
@@ -222,7 +248,7 @@
             color: var(--ps-blue); font-size: 13px; font-weight: 800; 
             margin-bottom: 10px; display: inline-block; letter-spacing: 1.5px; text-transform: uppercase;
         }
-        .store-hero-title { font-size: 44px; font-weight: 800; margin-bottom: 15px; line-height: 1.1; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+        .store-hero-title { font-size: clamp(30px, 4vw, 52px); font-weight: 850; letter-spacing: -.05em; margin-bottom: 15px; line-height: 1.05; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
         .store-hero-price { font-size: 16px; color: #ccc; margin-bottom: 25px; font-weight: 500;}
 
         .store-random-content h3 { color: white; font-size: 26px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
@@ -236,18 +262,18 @@
         .store-hero.focused, body.mouse-mode .store-hero:hover { box-shadow: 0 20px 60px rgba(255, 255, 255, 0.2); }
 
         .store-section-title { 
-            font-size: 28px; font-weight: 700; margin: 10px 0 20px 70px; 
+            font-size: 24px; font-weight: 750; margin: 10px 0 20px 5.2vw;
             color: white; display: flex; align-items: center; gap: 10px; flex-shrink: 0; letter-spacing: -0.5px; 
         }
         
         .main-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             grid-auto-flow: dense;
-            gap: 30px; padding: 0 70px 80px 70px; flex-shrink: 0;
+            gap: 22px; padding: 0 5.2vw 80px; flex-shrink: 0;
         }
         
         .grid-item {
-            background: var(--ps-card); border-radius: 20px; overflow: hidden;
+            background: rgba(16,19,32,.86); border-radius: 20px; overflow: hidden;
             transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: pointer; 
             border: 1px solid var(--glass-border); display: flex; flex-direction: column;
             box-shadow: 0 10px 20px rgba(0,0,0,0.2); height: 100%;
@@ -263,7 +289,7 @@
         .grid-item-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; opacity: 0.9; }
         .grid-item-details {
             padding: 18px; display: flex; flex-direction: column; gap: 12px;
-            background: rgba(20, 20, 25, 0.95); flex-grow: 1; justify-content: flex-end;
+            background: rgba(13, 16, 28, 0.96); flex-grow: 1; justify-content: flex-end;
         }
         .grid-item-title { font-weight: 700; font-size: 16px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .grid-item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
@@ -285,11 +311,11 @@
         }
 
         /* SEARCH STYLES */
-        #search-box-container { padding: 40px 70px 20px 70px; flex-shrink: 0; }
+        #search-box-container { padding: 40px 5.2vw 20px; flex-shrink: 0; }
         #search-input {
-            width: 100%; background: var(--ps-card); border: 1px solid var(--glass-border);
-            color: white; font-size: 24px; font-weight: 500; padding: 20px 30px; outline: none; transition: 0.3s;
-            border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); user-select: auto;
+            width: 100%; background: rgba(14,17,30,.8); border: 1px solid var(--glass-border);
+            color: white; font-size: 21px; font-weight: 500; padding: 20px 24px; outline: none; transition: 0.3s;
+            border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); user-select: auto;
         }
         #search-input::placeholder { color: var(--text-muted); }
         #search-input:focus, #search-input.focused {
@@ -318,6 +344,32 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
         body.mouse-mode ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+        @media (max-width: 760px) {
+            .top-bar { height: auto; min-height: 76px; padding: 12px 20px; gap: 14px; align-items: flex-start; flex-direction: column; }
+            .tabs { width: 100%; gap: 22px; overflow-x: auto; }
+            .tab { font-size: 14px; white-space: nowrap; }
+            .sys-icons { position: absolute; top: 16px; right: 20px; gap: 14px; font-size: 15px; }
+            .game-info { min-height: 135px; padding: 0 22px; }
+            .game-logo-text { font-size: clamp(34px, 10vw, 48px); }
+            .game-desc { max-width: 92%; font-size: 14px; }
+            .carousel-container { padding-left: 22px; height: 174px; }
+            .card { width: 124px; height: 124px; border-radius: 18px; }
+            .card.active { width: 148px; height: 148px; transform: translateY(-10px); }
+            .section-title { margin-left: 22px; font-size: 18px; }
+            .marquee-track { padding-left: 22px; }
+            .store-top-layout { flex-direction: column; height: auto; margin: 16px 20px 28px; }
+            .store-hero { min-height: 290px; padding: 26px; }
+            .store-random-box { min-height: 190px; padding: 24px; }
+            .main-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 0 20px 50px; }
+            .grid-item.wide, .grid-item.large { grid-column: span 1; grid-row: span 1; }
+            .store-section-title { margin-left: 20px; font-size: 21px; }
+            #search-box-container { padding: 24px 20px 12px; }
+            .session-timer { font-size: 18vw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
 
     </style>
 </head>
@@ -370,7 +422,7 @@
                 
                 <div style="height: 50vh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 20px;">
                     <div class="game-info">
-                        <div class="game-logo-text" id="hero-title">Select Title</div>
+                        <div class="game-logo-text" id="hero-title">Select a game</div>
                         <div class="game-desc" id="hero-sub">Loading system assets...</div>
                         <button class="play-btn" id="hero-btn" onclick="handleAction()">
                             <i class="fas fa-play" id="btn-icon"></i> <span id="btn-text">Play</span>
@@ -1297,7 +1349,7 @@ const HTML  = "https://cdn.jsdelivr.net/gh/bestsabplayerox/html@master/";
             if(navLayer === 'home_yours') updateTopUI(getActiveList()[activeIndex]);
             const nodes = document.querySelectorAll('#track .card');
             if(nodes[activeIndex]) {
-                const offset = activeIndex * 160; 
+                const offset = nodes[activeIndex].offsetLeft - nodes[0].offsetLeft;
                 track.style.transform = `translateX(-${offset}px)`;
                 if(!useMouse) nodes[activeIndex].scrollIntoView({behavior:'smooth', block:'center'});
             }
@@ -1313,7 +1365,7 @@ const HTML  = "https://cdn.jsdelivr.net/gh/bestsabplayerox/html@master/";
             if(navLayer === 'home_rec') updateTopUI(recommendedGames[recIndex]);
             const nodes = document.querySelectorAll('#track-rec .card');
             if(nodes[recIndex]) {
-                const offset = recIndex * 160; 
+                const offset = nodes[recIndex].offsetLeft - nodes[0].offsetLeft;
                 track.style.transform = `translateX(-${offset}px)`;
                 if(!useMouse) nodes[recIndex].scrollIntoView({behavior:'smooth', block:'center'});
             }
@@ -1325,8 +1377,7 @@ const HTML  = "https://cdn.jsdelivr.net/gh/bestsabplayerox/html@master/";
             document.getElementById('hero-title').innerText = game.name;
             document.getElementById('hero-sub').innerText = game.desc;
             
-            if(game.img) document.getElementById('app').style.backgroundImage = `url(${game.img})`;
-            else document.getElementById('app').style.backgroundImage = `none`;
+            document.getElementById('app').style.backgroundImage = 'none';
 
             const btnText = document.getElementById('btn-text');
             const btnIcon = document.getElementById('btn-icon');
