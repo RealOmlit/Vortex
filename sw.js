@@ -4,7 +4,6 @@ const PRECACHE_URLS = [
   new URL('index.html', BASE_URL).href,
   new URL('manifest.webmanifest', BASE_URL).href,
   new URL('script/Apps/Cine/games.json', BASE_URL).href,
-  new URL('script/Apps/Video/index.html', BASE_URL).href,
   new URL('script/Apps/Icons/play.svg', BASE_URL).href
 ];
 

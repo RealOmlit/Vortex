@@ -143,8 +143,9 @@
       const progressPercent = document.getElementById('model-progress-percent');
       const progressBar = document.getElementById('model-progress-bar');
       const progressTrack = document.querySelector('.model-progress-track');
-      const modelId = 'onnx-community/Qwen3-0.6B-heretic-abliterated-uncensored-ONNX';
+      const modelId = 'onnx-community/Qwen3-0.6B-ONNX';
       let generator;
+      let generatorDevice;
 
       function setStatus(message, isError = false) {
         status.textContent = message;
@@ -174,8 +175,7 @@
         }
       }
 
-      async function loadModel() {
-        const device = 'gpu' in navigator ? 'webgpu' : 'wasm';
+      async function loadModel(device = 'gpu' in navigator ? 'webgpu' : 'wasm') {
         updateModelProgress(0, 'Preparing model files');
         setStatus(`Loading the AI model for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
@@ -184,18 +184,13 @@
             device,
             progress_callback: handleModelProgress
           });
+          generatorDevice = device;
           updateModelProgress(100, 'Model ready');
           return loaded;
         } catch (error) {
           if (device !== 'webgpu') throw error;
           setStatus('WebGPU could not start. Trying the compatible CPU runtime…');
-          const loaded = await pipeline('text-generation', modelId, {
-            dtype: 'q4',
-            device: 'wasm',
-            progress_callback: handleModelProgress
-          });
-          updateModelProgress(100, 'Model ready');
-          return loaded;
+          return loadModel('wasm');
         }
       }
 
@@ -213,15 +208,22 @@
         try {
           generator ??= await loadModel();
           setStatus('Generating response…');
-          const modelPrompt = `User: ${prompt}\nAssistant:`;
-          const result = await generator(modelPrompt, { max_new_tokens: 250 });
+          const messages = [{ role: 'user', content: prompt }];
+          let result;
+          try {
+            result = await generator(messages, { max_new_tokens: 250 });
+          } catch (error) {
+            if (generatorDevice !== 'webgpu') throw error;
+            console.warn('Vortex AI WebGPU generation failed; retrying with the CPU runtime.', error);
+            setStatus('WebGPU generation failed. Switching to the compatible CPU runtime…');
+            generator = await loadModel('wasm');
+            setStatus('Generating response with the CPU runtime…');
+            result = await generator(messages, { max_new_tokens: 250 });
+          }
           const generated = result[0]?.generated_text;
-          let answer = Array.isArray(generated)
+          const answer = Array.isArray(generated)
             ? generated.at(-1)?.content
             : generated;
-          if (typeof answer === 'string' && answer.startsWith(modelPrompt)) {
-            answer = answer.slice(modelPrompt.length).trim();
-          }
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
           }

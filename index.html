@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Vortex</title>
   <meta name="theme-color" content="#080b12">
-  <meta name="description" content="Vortex is your personal desktop and game hub, with embedded video playback and a searchable game catalog.">
+  <meta name="description" content="Vortex is your personal desktop and game hub, with movie discovery and a searchable game catalog.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./script/Apps/Icons/play.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1208,7 +1208,6 @@ body { background: radial-gradient(ellipse at 18% 0%, #171b38 0%, #090b13 42%, #
     <ul class="modal__list">
       <li><strong>Vortex AI:</strong> Generate answers locally in your browser with WebGPU or CPU acceleration and visible model download progress.</li>
       <li><strong>Vortex Cinema:</strong> Browse popular movies, search titles, view movie details, and watch trailers or visit official streaming services.</li>
-      <li><strong>Vortex Video:</strong> Play clips from your local library or embed official YouTube trailers.</li>
       <li><strong>Vortex Play:</strong> Refreshed the game hub and added a searchable catalog with favorites and quick launch.</li>
       <li><strong>Desktop:</strong> Improved startup feedback, wallpaper rendering, and the taskbar app lineup.</li>
     </ul>
@@ -1322,8 +1321,6 @@ var APPS = {
     'files': {title: 'Vortex Play', path: 'script/Apps/Ps5/index.html', icon: 'script/Apps/Icons/play.svg', pinned: true},
     'web': {title: 'Vortex Browser', path: 'script/Apps/Web/index.html', icon: 'script/Apps/Icons/browser.svg', pinned: true},
     'settings': {title: 'Vortex Settings', internal: true, icon: 'script/Apps/Icons/settings.svg', pinned: true},
-    'video': {title: 'Vortex Video', path: 'script/Apps/Video/index.html', icon: 'script/Apps/Icons/video.svg', pinned: true},
-    'stream': {title: 'Vortex Stream', path: 'script/Apps/Crunchy/index.html', icon: 'script/Apps/Icons/streaming.svg', pinned: true},
     'tvflix': {title: 'Vortex Cinema', path: 'Streaming/index.html', icon: 'script/Apps/Icons/cinema.svg', pinned: true},
     'ciniai': {title: 'Vortex AI', path: 'ai.html', icon: 'script/Apps/Icons/ai.svg', pinned: true},
 };
@@ -2159,7 +2156,7 @@ document.addEventListener('mouseover', function(e) {
 });
 
 var desktopLayout = JSON.parse(localStorage.getItem('cine_desktop_v2')) || [];
-var removedAppIds = new Set(['discord', 'roblox', 'android', 'VM', 'Geforce', 'Fortnite', 'RocketL', 'Xbox']);
+var removedAppIds = new Set(['discord', 'roblox', 'android', 'VM', 'Geforce', 'Fortnite', 'RocketL', 'Xbox', 'video', 'stream']);
 desktopLayout = desktopLayout.filter(function(item) {
     if(item.type === 'folder' && Array.isArray(item.apps)) {
         item.apps = item.apps.filter(function(id) { return !removedAppIds.has(id); });
