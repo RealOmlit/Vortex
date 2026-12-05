@@ -110,6 +110,13 @@ body {
 #boot-layer::after { width: min(58vw, 58vh); border-color: rgba(98,232,244,.14); border-right-color: #62e8f4; animation: bootOrbit 13s linear infinite reverse; }
 @keyframes bootOrbit { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
+.boot-system-tag {
+    display: inline-flex; align-items: center; gap: 9px; margin-bottom: 20px;
+    padding: 8px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px;
+    background: rgba(11,13,28,.62); color: #aeb5d4; font: 700 10px/1 var(--font-main);
+    letter-spacing: .2em;
+}
+.boot-system-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #64e6a4; box-shadow: 0 0 12px rgba(100,230,164,.75); }
 #boot-content { 
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     text-align: center; z-index: 5; width: 100%;
@@ -140,6 +147,9 @@ body {
 .boot__hint {
     margin-top: 20px; font-size: 0.75rem; color: #70758e; letter-spacing: .08em;
 }
+.boot-build { margin-top: 42px; color: #737994; font: 600 10px/1.5 var(--font-main); letter-spacing: .16em; }
+.boot-build span { color: #a7add0; }
+.boot-build .boot-separator { padding: 0 8px; color: #62e8f4; }
 
 #boot-btn {
     padding: 15px 42px;
@@ -167,12 +177,13 @@ body {
 #boot-loading .loader-ring { width: 52px; height: 52px; border: 2px solid rgba(255,255,255,.12); border-top-color: #9b91ff; border-right-color: #62e8f4; border-radius: 50%; box-shadow: 0 0 30px rgba(129,117,255,.2); animation: bootSpinner .8s linear infinite; }
 @keyframes bootSpinner { to { transform: rotate(360deg); } }
 #boot-loading .loader-label { color: #eef0ff; font: 700 12px/1.4 var(--font-main); letter-spacing: .22em; text-transform: uppercase; }
-#boot-loading .loader-track { width: min(240px, 62vw); height: 3px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.12); }
-#boot-loading .loader-track::after { content: ''; display: block; width: 38%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8277ff, #62e8f4); box-shadow: 0 0 16px #8175ff; animation: bootProgress 1.15s ease-in-out infinite; }
-@keyframes bootProgress { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+#boot-loading .loader-readout { display: flex; width: min(280px, 72vw); justify-content: space-between; gap: 16px; color: #9299b5; font: 600 11px/1.4 var(--font-main); }
+#boot-loading #boot-percent { color: #dce5ff; font-variant-numeric: tabular-nums; }
+#boot-loading .loader-track { width: min(280px, 72vw); height: 4px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.12); }
+#boot-loading .loader-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8277ff, #62e8f4); box-shadow: 0 0 16px #8175ff; transition: width .12s linear; }
 @media (prefers-reduced-motion: reduce) {
     #boot-layer::before, #boot-layer::after, .boot-logo, .boot-sub, #boot-btn,
-    #boot-loading .loader-ring, #boot-loading .loader-track::after {
+    #boot-loading .loader-ring {
         animation-duration: .01ms !important; animation-iteration-count: 1 !important;
     }
 }
@@ -184,7 +195,8 @@ body {
     height: 100%;
     object-fit: cover;
     z-index: var(--z-bg);
-    opacity: 0.9;
+    opacity: 1;
+    background: #05060a;
 }
 
 #snow-fx {
@@ -547,44 +559,19 @@ body {
 }
 
 .os-menu.open { display: flex; opacity: 1; transform: translateX(-50%) translateY(0); }
-.start-search-bar, .drawer-search-wrap { width: 100%; padding: 12px 15px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: white; font-family: var(--font-main); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
-.start-search-bar input, .drawer-search-input { background: transparent; border: none; color: white; width: 100%; outline: none; }
-.start-search-bar input::placeholder, .drawer-search-input::placeholder { color: #666; }
+.start-search-bar { width: 100%; padding: 12px 15px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: white; font-family: var(--font-main); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.start-search-bar input { background: transparent; border: none; color: white; width: 100%; outline: none; }
+.start-search-bar input::placeholder { color: #666; }
 
-.pinned-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-.pinned-header h3 { font-size: 15px; color: #fff; font-weight: 600; }
-.pinned-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 30px; }
-.pinned-item { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border-radius: 12px; transition: 0.2s; }
-.pinned-item:hover { background: #222; }
-.pinned-item img { width: 38px; height: 38px; object-fit: contain; border-radius: 10px; }
-.pinned-item span { font-size: 12px; color: #aaa; }
+.start-workspace { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.start-workspace-mark { display: grid; width: 72px; height: 72px; margin-bottom: 18px; place-items: center; border: 1px solid rgba(139,123,255,.35); border-radius: 22px; background: radial-gradient(circle at 30% 20%, rgba(98,232,244,.22), rgba(139,123,255,.12) 65%); color: #d7d2ff; font: 800 28px/1 var(--font-header); box-shadow: 0 0 36px rgba(139,123,255,.16); }
+.start-workspace h3 { margin-bottom: 8px; color: #f5f6ff; font-size: 18px; }
+.start-workspace p { max-width: 290px; color: #9299b5; font-size: 13px; line-height: 1.6; }
 .start-footer { margin-top: auto; padding-top: 15px; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
 .user-profile { display: flex; align-items: center; gap: 10px; }
 .user-avatar { width: 30px; height: 30px; background: #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .user-role { font-size: 12px; color: #ddd; }
 .power-btn { cursor: pointer; color: #fff; font-size: 18px; }
-
-#app-drawer {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.95);
-    backdrop-filter: blur(20px);
-    z-index: var(--z-modal);
-    display: none;
-    opacity: 0;
-    transition: 0.3s ease;
-    padding: 80px;
-    align-content: flex-start;
-    border: none; width: 100%; height: 100%;
-}
-
-#app-drawer.open { display: block; opacity: 1; }
-.drawer-search-wrap { max-width: 600px; margin: 0 auto 40px auto; }
-.drawer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 30px; max-width: 900px; margin: 0 auto; }
-.drawer-item { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; }
-.drawer-item:hover { transform: scale(1.1); }
-.drawer-item img { width: 60px; height: 60px; border-radius: 16px; object-fit: contain; }
-.drawer-item span { color: #fff; font-size: 13px; font-weight: 600; }
 
 .window {
     position: fixed;
@@ -994,15 +981,18 @@ body { background: radial-gradient(ellipse at 18% 0%, #171b38 0%, #090b13 42%, #
 
 <section id="boot-layer" aria-label="System Boot Sequence">
   <div id="boot-content">
+    <div class="boot-system-tag">VORTEX OPERATING SYSTEM</div>
     <h1 class="boot-logo">VORTEX</h1>
-    <p class="boot-sub">Your world. Your space.</p>
+    <p class="boot-sub">Your space to play, watch, and create.</p>
     <button id="boot-btn" onclick="startBootSequence()" tabindex="1" aria-describedby="boot-hint">Enter Vortex</button>
     <div class="boot__hint" id="boot-hint">Press Enter to launch</div>
+    <div class="boot-build">PERSONAL DESKTOP <span class="boot-separator">•</span> VORTEX OS <span>3.0.1</span></div>
   </div>
   <div id="boot-loading" role="status" aria-live="polite">
     <span class="loader-ring" aria-hidden="true"></span>
-    <span class="loader-label">Preparing your Vortex desktop</span>
-    <span class="loader-track" aria-hidden="true"></span>
+    <span class="loader-label" id="boot-loader-label">Preparing your Vortex desktop</span>
+    <span class="loader-readout"><span id="boot-progress-message">Starting your workspace</span><span id="boot-percent">0%</span></span>
+    <span class="loader-track" role="progressbar" aria-label="Starting Vortex" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="boot-progress-fill"></span></span>
   </div>
 </section>
 
@@ -1109,10 +1099,11 @@ body { background: radial-gradient(ellipse at 18% 0%, #171b38 0%, #090b13 42%, #
     <i class="fas fa-search search-icon" aria-hidden="true"></i>
     <input type="text" id="start-search-input" placeholder="Type secret code to unlock papers..." aria-label="Search Settings">
   </div>
-  <header class="pinned-header">
-    <h3>Pinned</h3>
-  </header>
-  <div class="pinned-grid" id="pinned-grid"></div>
+  <section class="start-workspace">
+    <div class="start-workspace-mark" aria-hidden="true">V</div>
+    <h3>Your Vortex workspace</h3>
+    <p>All Vortex apps are ready on the taskbar. Choose one below to get started.</p>
+  </section>
   <footer class="start-footer">
     <div class="user-profile">
       <div class="user-avatar"><i class="fas fa-user" aria-hidden="true"></i></div>
@@ -1122,24 +1113,8 @@ body { background: radial-gradient(ellipse at 18% 0%, #171b38 0%, #090b13 42%, #
   </footer>
 </aside>
 
-<dialog id="app-drawer" aria-label="All Applications" onclick="if(event.target.id==='app-drawer')toggleAppDrawer()">
-  <div class="drawer-search-wrap">
-    <i class="fas fa-search search-icon" aria-hidden="true"></i>
-    <input type="text" class="drawer-search-input" placeholder="Search apps..." onkeyup="filterDrawer(this.value)">
-  </div>
-  <div class="drawer-grid" id="drawer-grid"></div>
-</dialog>
-
 <!-- Context Menus (Refactored to semantic <menu> tags) -->
 <menu id="app-context-menu" class="os-context-menu" role="menu"></menu>
-
-<menu id="drawer-ctx-menu" class="os-context-menu" role="menu">
-    <li class="ctx-item" id="ctx-pin-app" role="menuitem" tabindex="0"><i class="fas fa-thumbtack fa-fw" aria-hidden="true"></i> Pin to Taskbar</li>
-</menu>
-
-<menu id="dock-ctx-menu" class="os-context-menu" role="menu">
-    <li class="ctx-item" id="ctx-unpin-app" role="menuitem" tabindex="0"><i class="fas fa-unlink fa-fw" aria-hidden="true"></i> Unpin from Taskbar</li>
-</menu>
 
 <menu id="desktop-context-menu" class="os-context-menu" role="menu">
   <li class="ctx-item" role="menuitem" tabindex="0" onclick="openWallpaperMenu(); document.getElementById('desktop-context-menu').style.display='none';"><i class="fas fa-image fa-fw"></i> Change Wallpaper</li>
@@ -1239,14 +1214,13 @@ body { background: radial-gradient(ellipse at 18% 0%, #171b38 0%, #090b13 42%, #
 <!-- Update Modal (Inline styles stripped out) -->
 <dialog id="update-modal" class="modal__backdrop" aria-modal="true">
   <article class="modal__content">
-    <h2 class="modal__header">UPDATE LOG v3.0</h2>
+    <h2 class="modal__header">LATEST VORTEX UPDATES</h2>
     <ul class="modal__list">
-      <li>Added Right Sidebar for quick game & music access.</li>
-      <li>Dynamic image-based lock screen days.</li>
-      <li>Smooth slide-out lock screen animations.</li>
-      <li>Fixed desktop folder expansion physics.</li>
-      <li>Wallpaper engine now fully supports PNG, MOV, and MP4.</li>
-      <li>Added Taskbar Pin/Unpin capability for all apps.</li>
+      <li><strong>Vortex AI:</strong> Generate answers locally in your browser with WebGPU or CPU acceleration and visible model download progress.</li>
+      <li><strong>Vortex Cinema:</strong> Browse popular movies, search titles, view movie details, and watch trailers or visit official streaming services.</li>
+      <li><strong>Vortex Video:</strong> Play clips from your local library or embed official YouTube trailers.</li>
+      <li><strong>Vortex Play:</strong> Refreshed the game hub and added a searchable catalog with favorites and quick launch.</li>
+      <li><strong>Desktop:</strong> Improved startup feedback, wallpaper rendering, and the taskbar app lineup.</li>
     </ul>
     <button class="modal__btn" onclick="document.getElementById('update-modal').style.display='none'">Dismiss</button>
   </article>
@@ -1361,30 +1335,8 @@ var APPS = {
     'video': {title: 'Vortex Video', path: 'script/Apps/Video/index.html', icon: 'script/Apps/Icons/video.svg', pinned: true},
     'stream': {title: 'Vortex Stream', path: 'script/Apps/Crunchy/index.html', icon: 'script/Apps/Icons/streaming.svg', pinned: true},
     'tvflix': {title: 'Vortex Cinema', path: 'Streaming/index.html', icon: 'script/Apps/Icons/cinema.svg', pinned: true},
-    'discord': {title: 'Discord', path: 'script/Apps/Discord/index.html', icon: 'https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png', pinned: false},
-    'roblox': {title: 'Roblox', path: 'script/Apps/Roblox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9KvNyFWMg_bjo_q_1IVLKFWbfCeonn2qDow&s', pinned: false},
-    'android': {title: 'Android', path: 'script/Apps/Android/index.html', icon: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/android-icon.png', pinned: false},
-    'ciniai': {title: 'Vortex AI', path: 'ai.html', icon: 'script/Apps/Icons/ai.svg', pinned: false},
-    'VM': {title: 'Windows Virtual-Machine', path: 'script/Apps/VM/index.html', icon: 'https://static1.squarespace.com/static/68e69c83884dc82cc035a923/69454e29c6db7516b2566fca/69454e32c6db7516b256749a/1766149682532/Virtualbox_logo.png?format=original', pinned: false},
-    'Geforce': {title: 'GEFORCE NOW', path: 'script/Apps/Geforce/index.html', icon: 'https://play-lh.googleusercontent.com/_-b_HQXrVyyhZSHj_BoE9u_-cxkcHDH_yLX5rDjJsFMIfsCNQs9F3QP4JvEFcWaSIz0=w240-h480-rw', pinned: false},
-    'Fortnite': {title: 'Fortnite', path: 'script/Apps/Fortnite/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShiXrQ-cvZeDyQNPIZCv_hsaUCAe5j_rXJ7Q&s', pinned: false},
-    'RocketL': {title: 'Rocket League', path: 'script/Apps/RocketL/index.html', icon: 'https://ygo-assets-entities-us.yougov.net/87bb7a16-2b62-11e8-82b1-37bb0d207ced.jpg?zcw=518&zch=518&zct=10&zcl=0', pinned: false},
-    'Xbox': {title: 'Xbox', path: 'script/Apps/Xbox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRknRQh-WRK4F75YB3EAlfrsqAk66Xjn45sBg&s', pinned: false},
+    'ciniai': {title: 'Vortex AI', path: 'ai.html', icon: 'script/Apps/Icons/ai.svg', pinned: true},
 };
-
-var savedPins = localStorage.getItem('c_pins_v2');
-if(savedPins) {
-    let p = JSON.parse(savedPins);
-    for(let k in p) {
-        if(APPS[k]) APPS[k].pinned = p[k];
-    }
-}
-
-function syncPins() {
-    let obj = {};
-    for(let k in APPS) obj[k] = APPS[k].pinned;
-    localStorage.setItem('c_pins_v2', JSON.stringify(obj));
-}
 
 var wallpaperRegistry = {
     "Default": {id: "Default", name: "Rainy City", url: "Videos/RainyCity.mp4", locked: false},
@@ -1475,6 +1427,7 @@ var isDesktopActive = false;
 var bootActive = true;
 var enterCount = 0;
 var bootLaunchTimer = null;
+var bootProgressTimer = null;
 var highestZ = 500;
 var activeWindowId = null;
 var isMediaPlaying = false;
@@ -1522,68 +1475,19 @@ document.addEventListener("DOMContentLoaded", function() {
 
 function renderUI() {
     let dock = document.getElementById('dock-container');
-    let dHTML = '<div class="dock-item" onclick="toggleStartMenu()"><img src="https://missionsupport.archden.org/wp-content/uploads/2022/02/windows11-icon.png"></div><div class="dock-sep"></div><div class="dock-item" onclick="toggleAppDrawer()"><svg width="24" height="24" viewBox="0 0 24 24" fill="#aaa"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg></div><div class="dock-sep"></div>';
-    
-    let pGrid = document.getElementById('pinned-grid');
-    let pHTML = '';
+    let dHTML = '<div class="dock-item" title="Vortex menu" aria-label="Open Vortex menu" onclick="toggleStartMenu()"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h6l6 12 6-12h6L18 26h-4L4 6Z" fill="#9b91ff"/><path d="m16 18 4-8h4l-6 12h-4l-2-4h4Z" fill="#62e8f4"/></svg></div><div class="dock-sep"></div>';
     
     for(let id in APPS) {
         if(APPS[id].pinned) {
-            dHTML += '<div class="dock-item" data-id="'+id+'" title="'+APPS[id].title+'" aria-label="'+APPS[id].title+'" onmousedown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'" alt="'+APPS[id].title+'"></div>';
-            pHTML += '<div class="pinned-item" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'"><span>'+APPS[id].title+'</span></div>';
+            dHTML += '<div class="dock-item" data-id="'+id+'" title="'+APPS[id].title+'" aria-label="'+APPS[id].title+'" onmousedown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'" alt="'+APPS[id].title+'"></div>';
         }
     }
     
     dock.innerHTML = dHTML;
-    pGrid.innerHTML = pHTML;
-    populateDrawer();
-}
-
-function openDockCtx(e, id) {
-    e.preventDefault(); e.stopPropagation();
-    hideAllCtx();
-    activeCtxId = id;
-    let m = document.getElementById('dock-ctx-menu');
-    if(m) {
-        m.style.display = 'block';
-        m.style.left = e.pageX + 'px';
-        m.style.top = e.pageY + 'px';
-    }
-}
-
-function openDrawerCtx(e, id) {
-    e.preventDefault(); 
-  e.stopPropagation();
-    hideAllCtx();
-    activeCtxId = id;
-    let m = document.getElementById('drawer-ctx-menu');
-    if(m) {
-        m.style.display = 'block';
-        m.style.left = e.pageX + 'px';
-        m.style.top = e.pageY + 'px';
-    }
-}
-
-document.getElementById('ctx-pin-app').onclick = function() {
-    if(activeCtxId && APPS[activeCtxId]) {
-        APPS[activeCtxId].pinned = true;
-        syncPins();
-        renderUI();
-    }
-    hideAllCtx();
-}
-
-document.getElementById('ctx-unpin-app').onclick = function() {
-    if(activeCtxId && APPS[activeCtxId]) {
-        APPS[activeCtxId].pinned = false;
-        syncPins();
-        renderUI();
-    }
-    hideAllCtx();
 }
 
 function hideAllCtx() {
-    let menus = ['app-context-menu','desktop-context-menu','drawer-ctx-menu','dock-ctx-menu'];
+    let menus = ['app-context-menu','desktop-context-menu'];
     for(let i=0; i<menus.length; i++) {
         let m = document.getElementById(menus[i]);
         if(m) m.style.display = 'none';
@@ -1612,13 +1516,37 @@ function startBootSequence() {
         button.disabled = true;
         button.textContent = 'Launching...';
     }
-    bootLaunchTimer = setTimeout(skipBootSequence, sysConfig.shortBoot ? 700 : 1500);
+    let duration = sysConfig.shortBoot ? 700 : 1500;
+    let startedAt = performance.now();
+    let progress = document.querySelector('#boot-loading .loader-track');
+    let fill = document.getElementById('boot-progress-fill');
+    let percent = document.getElementById('boot-percent');
+    let message = document.getElementById('boot-progress-message');
+    bootProgressTimer = setInterval(function() {
+        let value = Math.min(96, Math.round((performance.now() - startedAt) / duration * 100));
+        if(fill) fill.style.width = value + '%';
+        if(percent) percent.textContent = value + '%';
+        if(progress) progress.setAttribute('aria-valuenow', String(value));
+        if(message) {
+            message.textContent = value < 35 ? 'Preparing your desktop' : value < 75 ? 'Loading your workspace' : 'Finishing startup';
+        }
+    }, 40);
+    bootLaunchTimer = setTimeout(skipBootSequence, duration);
 }
 
 function skipBootSequence() {
     if(!bootActive) return;
     bootActive = false;
     clearTimeout(bootLaunchTimer);
+    clearInterval(bootProgressTimer);
+    let fill = document.getElementById('boot-progress-fill');
+    let percent = document.getElementById('boot-percent');
+    let progress = document.querySelector('#boot-loading .loader-track');
+    let message = document.getElementById('boot-progress-message');
+    if(fill) fill.style.width = '100%';
+    if(percent) percent.textContent = '100%';
+    if(progress) progress.setAttribute('aria-valuenow', '100');
+    if(message) message.textContent = 'Workspace ready';
     let lay = document.getElementById('boot-layer');
     
     if(lay) {
@@ -1823,49 +1751,6 @@ function updateSidebarData() {
     } catch(e) {}
 }
 setInterval(updateSidebarData, 5000);
-
-function populateDrawer() {
-    let g = document.getElementById('drawer-grid');
-    g.innerHTML = '';
-    for(let key in APPS) {
-        let a = APPS[key];
-        let d = document.createElement('div');
-        d.className = 'drawer-item';
-        d.dataset.id = key;
-        d.innerHTML = '<img src="' + a.icon + '" style="pointer-events:none;"><span>' + a.title + '</span>';
-        
-        d.onmousedown = function(e) { DragSystem.start(e, this, 'drawer', this.dataset.id); };
-        d.onclick = function(e) {
-            if(!DragSystem.isDragMove) {
-                toggleApp(this.dataset.id);
-                toggleAppDrawer();
-            }
-        };
-        d.oncontextmenu = function(e) { openDrawerCtx(e, this.dataset.id); }
-        g.appendChild(d);
-    }
-}
-
-function filterDrawer(val) {
-    let items = document.querySelectorAll('.drawer-item');
-    let q = val.toLowerCase();
-    for(let i=0; i<items.length; i++) {
-        let txt = items[i].innerText.toLowerCase();
-        if(txt.includes(q)) items[i].style.display = 'flex';
-        else items[i].style.display = 'none';
-    }
-}
-
-function toggleAppDrawer() {
-    let d = document.getElementById('app-drawer');
-    if(d.classList.contains('open')) {
-        d.classList.remove('open');
-        setTimeout(function(){ d.style.display='none'; }, 300);
-    } else {
-        d.style.display = 'block';
-        setTimeout(function(){ d.classList.add('open'); }, 10);
-    }
-}
 
 function toggleApp(id) {
     let w = document.getElementById('win-' + id);
@@ -2284,6 +2169,14 @@ document.addEventListener('mouseover', function(e) {
 });
 
 var desktopLayout = JSON.parse(localStorage.getItem('cine_desktop_v2')) || [];
+var removedAppIds = new Set(['discord', 'roblox', 'android', 'VM', 'Geforce', 'Fortnite', 'RocketL', 'Xbox']);
+desktopLayout = desktopLayout.filter(function(item) {
+    if(item.type === 'folder' && Array.isArray(item.apps)) {
+        item.apps = item.apps.filter(function(id) { return !removedAppIds.has(id); });
+        return item.apps.length > 0;
+    }
+    return item.type !== 'app' || !removedAppIds.has(item.id);
+});
 
 function saveDesktop() {
     localStorage.setItem('cine_desktop_v2', JSON.stringify(desktopLayout));
@@ -2474,7 +2367,7 @@ var DragSystem = {
     start: function(e, el, type, id) {
         this.startPos = {x: e.clientX, y: e.clientY};
         this.sourceType = type; this.sourceEl = el; this.isDragMove = false;
-        if(type === 'drawer' || type === 'dock') this.appId = id;
+        if(type === 'dock') this.appId = id;
         else if(type === 'desktop') { this.idx = id; this.sourceEl.style.opacity = '0.5'; }
     },
     
@@ -2491,13 +2384,12 @@ var DragSystem = {
         
         if(dx > 3 || dy > 3) {
             this.dragging = true; this.isDragMove = true;
-            if(this.sourceType === 'desktop' || this.sourceType === 'drawer' || this.sourceType === 'dock') {
-                if(this.sourceType === 'drawer') toggleAppDrawer();
+            if(this.sourceType === 'desktop' || this.sourceType === 'dock') {
                 this.proxy.style.display = 'block';
                 this.proxy.style.left = (e.clientX - 25) + 'px';
                 this.proxy.style.top = (e.clientY - 25) + 'px';
                 
-                if(this.sourceType === 'drawer' || this.sourceType === 'dock') {
+                if(this.sourceType === 'dock') {
                     if(APPS[this.appId]) this.pImg.src = APPS[this.appId].icon;
                 } else {
                     let itm = desktopLayout[this.idx];
@@ -2518,7 +2410,7 @@ var DragSystem = {
         if(!this.isDragMove && this.sourceType === 'desktop') { this.reset(); return; }
         if(!this.dragging) { this.reset(); return; }
         
-        if(this.sourceType === 'desktop' || this.sourceType === 'drawer' || this.sourceType === 'dock') {
+        if(this.sourceType === 'desktop' || this.sourceType === 'dock') {
             let nx = Math.round((e.clientX - 40) / 90) * 90;
             let ny = Math.round((e.clientY - 40) / 100) * 100;
             
@@ -2536,7 +2428,7 @@ var DragSystem = {
                 
                 if(tIdx > -1) {
                     let targ = desktopLayout[tIdx];
-                    let drp = (this.sourceType === 'drawer' || this.sourceType === 'dock') ? [this.appId] : (desktopLayout[this.idx].type === 'app' ? [desktopLayout[this.idx].id] : desktopLayout[this.idx].apps);
+                    let drp = this.sourceType === 'dock' ? [this.appId] : (desktopLayout[this.idx].type === 'app' ? [desktopLayout[this.idx].id] : desktopLayout[this.idx].apps);
                     
                     if(targ.type === 'app') {
                         targ.type = 'folder';
@@ -2547,7 +2439,7 @@ var DragSystem = {
                     }
                     if(this.sourceType === 'desktop') desktopLayout.splice(this.idx, 1);
                 } else {
-                    if(this.sourceType === 'drawer' || this.sourceType === 'dock') {
+                    if(this.sourceType === 'dock') {
                         desktopLayout.push({type: 'app', id: this.appId, x: nx, y: ny});
                     } else {
                         desktopLayout[this.idx].x = nx;

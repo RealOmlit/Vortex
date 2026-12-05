@@ -72,6 +72,13 @@
       #status { min-height: 20px; margin: 0; color: #aeb3cc; font-size: 13px; }
       #status[data-error="true"] { color: #ff9aab; }
 
+      .model-progress { margin-top: 20px; }
+      .model-progress[hidden] { display: none; }
+      .model-progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #aeb3cc; font-size: 12px; }
+      #model-progress-percent { color: #e4e6ff; font-variant-numeric: tabular-nums; }
+      .model-progress-track { height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
+      #model-progress-bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8277ff, #4eb9e8); box-shadow: 0 0 16px rgba(129,117,255,.6); transition: width .15s ease; }
+
       .hint { margin: 14px 0 0; font-size: 12px; }
       #output {
         min-height: 80px;
@@ -108,6 +115,15 @@
             <button id="run" type="submit">Generate response</button>
             <p id="status" role="status" aria-live="polite">Ready. The model downloads the first time you generate.</p>
           </div>
+          <div class="model-progress" id="model-progress" hidden>
+            <div class="model-progress-heading">
+              <span id="model-progress-label">Downloading model files</span>
+              <span id="model-progress-percent">0%</span>
+            </div>
+            <div class="model-progress-track" role="progressbar" aria-label="AI model download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="model-progress-bar"></div>
+            </div>
+          </div>
         </form>
         <p class="hint">Generation runs locally after the model files load. Performance depends on your device; WebGPU is used when available.</p>
         <pre id="output" aria-live="polite"></pre>
@@ -122,6 +138,11 @@
       const status = document.getElementById('status');
       const output = document.getElementById('output');
       const button = document.getElementById('run');
+      const progressPanel = document.getElementById('model-progress');
+      const progressLabel = document.getElementById('model-progress-label');
+      const progressPercent = document.getElementById('model-progress-percent');
+      const progressBar = document.getElementById('model-progress-bar');
+      const progressTrack = document.querySelector('.model-progress-track');
       const modelId = 'onnx-community/Qwen3-0.6B-heretic-abliterated-uncensored-ONNX';
       let generator;
 
@@ -130,15 +151,51 @@
         status.dataset.error = String(isError);
       }
 
+      function updateModelProgress(value, label) {
+        const percentage = Math.max(0, Math.min(100, Math.round(value)));
+        progressPanel.hidden = false;
+        progressLabel.textContent = label;
+        progressPercent.textContent = `${percentage}%`;
+        progressBar.style.width = `${percentage}%`;
+        progressTrack.setAttribute('aria-valuenow', String(percentage));
+      }
+
+      function handleModelProgress(event) {
+        if (event.status === 'progress') {
+          const value = Number.isFinite(event.progress)
+            ? event.progress
+            : event.total > 0
+              ? event.loaded / event.total * 100
+              : 0;
+          const fileName = typeof event.file === 'string'
+            ? event.file.split('/').at(-1)
+            : 'model files';
+          updateModelProgress(value, `Downloading ${fileName}`);
+        }
+      }
+
       async function loadModel() {
         const device = 'gpu' in navigator ? 'webgpu' : 'wasm';
+        updateModelProgress(0, 'Preparing model files');
         setStatus(`Loading the AI model for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
-          return await pipeline('text-generation', modelId, { dtype: 'q4', device });
+          const loaded = await pipeline('text-generation', modelId, {
+            dtype: 'q4',
+            device,
+            progress_callback: handleModelProgress
+          });
+          updateModelProgress(100, 'Model ready');
+          return loaded;
         } catch (error) {
           if (device !== 'webgpu') throw error;
           setStatus('WebGPU could not start. Trying the compatible CPU runtime…');
-          return pipeline('text-generation', modelId, { dtype: 'q4', device: 'wasm' });
+          const loaded = await pipeline('text-generation', modelId, {
+            dtype: 'q4',
+            device: 'wasm',
+            progress_callback: handleModelProgress
+          });
+          updateModelProgress(100, 'Model ready');
+          return loaded;
         }
       }
 
@@ -156,14 +213,15 @@
         try {
           generator ??= await loadModel();
           setStatus('Generating response…');
-          const result = await generator(
-            [{ role: 'user', content: prompt }],
-            { max_new_tokens: 250 }
-          );
+          const modelPrompt = `User: ${prompt}\nAssistant:`;
+          const result = await generator(modelPrompt, { max_new_tokens: 250 });
           const generated = result[0]?.generated_text;
-          const answer = Array.isArray(generated)
+          let answer = Array.isArray(generated)
             ? generated.at(-1)?.content
             : generated;
+          if (typeof answer === 'string' && answer.startsWith(modelPrompt)) {
+            answer = answer.slice(modelPrompt.length).trim();
+          }
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
           }
