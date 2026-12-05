@@ -1,7 +1,8 @@
-const CACHE_NAME = 'vortex-shell-v2';
+const CACHE_NAME = 'vortex-shell-v3';
 const BASE_URL = new URL('./', self.registration.scope);
 const PRECACHE_URLS = [
   new URL('index.html', BASE_URL).href,
+  new URL('ai.html?v=qwen-chat-3', BASE_URL).href,
   new URL('manifest.webmanifest', BASE_URL).href,
   new URL('script/Apps/Cine/games.json', BASE_URL).href,
   new URL('script/Apps/Icons/play.svg', BASE_URL).href
