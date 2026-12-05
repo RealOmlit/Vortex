@@ -170,7 +170,7 @@
       const progressBar = document.getElementById('model-progress-bar');
       const progressTrack = document.querySelector('.model-progress-track');
       const model = {
-        id: 'onnx-community/Qwen3-0.6B-heretic-abliterated-uncensored-ONNX',
+        id: 'onnx-community/Qwen3-0.6B-ONNX',
         name: 'Qwen3 0.6B'
       };
       const dailyLimit = 40;
@@ -402,23 +402,17 @@
             ...history,
             { role: 'user', content: prompt }
           ];
-          const modelPrompt = messages
-            .map(({ role, content }) => `<|im_start|>${role}\n${content}<|im_end|>\n`)
-            .join('') + '<|im_start|>assistant\n<think>\n\n</think>\n\n';
           const generationOptions = {
             max_new_tokens: settings.maxNewTokens,
-            use_cache: false,
             do_sample: true,
             temperature: 0.6,
             top_p: 0.95,
             top_k: 20,
-            return_full_text: false
+            tokenizer_encode_kwargs: { enable_thinking: false }
           };
-          const result = await generator(modelPrompt, generationOptions);
+          const result = await generator(messages, generationOptions);
           const generated = result[0]?.generated_text;
-          const answer = typeof generated === 'string' && generated.startsWith(modelPrompt)
-            ? generated.slice(modelPrompt.length)
-            : generated;
+          const answer = Array.isArray(generated) ? generated.at(-1)?.content : undefined;
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
           }
