@@ -316,7 +316,7 @@
         setStatus(`Loading the AI model for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
           const loaded = await pipeline('text-generation', modelId, {
-            dtype: 'q4',
+            dtype: device === 'webgpu' ? 'q4f16' : 'q4',
             device,
             progress_callback: handleModelProgress
           });
@@ -388,16 +388,21 @@
             ...history,
             { role: 'user', content: prompt }
           ];
+          const generationOptions = {
+            max_new_tokens: settings.maxNewTokens,
+            do_sample: false,
+            tokenizer_encode_kwargs: { enable_thinking: false }
+          };
           let result;
           try {
-            result = await generator(messages, { max_new_tokens: settings.maxNewTokens });
+            result = await generator(messages, generationOptions);
           } catch (error) {
             if (generatorDevice !== 'webgpu') throw error;
             console.warn('Vortex AI WebGPU generation failed; retrying with the CPU runtime.', error);
             setStatus('WebGPU generation failed. Switching to the compatible CPU runtime…');
             generator = await loadModel('wasm');
             setStatus(`Preparing a ${selectedEffort} response on the compatible runtime…`);
-            result = await generator(messages, { max_new_tokens: settings.maxNewTokens });
+            result = await generator(messages, generationOptions);
           }
           const generated = result[0]?.generated_text;
           const answer = Array.isArray(generated)
