@@ -137,11 +137,7 @@
             <textarea id="prompt" rows="2" maxlength="6000" placeholder="Message Vortex AI…" required></textarea>
             <div class="composer-controls">
               <div class="control-group">
-                <select id="model-choice" aria-label="Local AI model">
-                  <option value="small">Small · SmolLM2 360M</option>
-                  <option value="medium" selected>Medium · Qwen3 0.6B</option>
-                  <option value="large">Large · Qwen3 4B</option>
-                </select>
+                <span class="usage" aria-label="Local AI model">Qwen3 0.6B · Local</span>
                 <select id="effort" aria-label="Response effort">
                   <option value="quick">Quick</option>
                   <option value="balanced" selected>Balanced</option>
@@ -168,7 +164,6 @@
       const welcome = document.getElementById('welcome');
       const button = document.getElementById('run');
       const effortSelect = document.getElementById('effort');
-      const modelSelect = document.getElementById('model-choice');
       const usageLabel = document.getElementById('usage');
       const clearButton = document.getElementById('clear-chat');
       const progressPanel = document.getElementById('model-progress');
@@ -176,10 +171,9 @@
       const progressPercent = document.getElementById('model-progress-percent');
       const progressBar = document.getElementById('model-progress-bar');
       const progressTrack = document.querySelector('.model-progress-track');
-      const models = {
-        small: { id: 'onnx-community/SmolLM2-360M-Instruct-ONNX', name: 'SmolLM2 360M' },
-        medium: { id: 'onnx-community/Qwen3-0.6B-ONNX', name: 'Qwen3 0.6B' },
-        large: { id: 'onnx-community/Qwen3-4B-ONNX', name: 'Qwen3 4B' }
+      const model = {
+        id: 'onnx-community/Qwen3-0.6B-heretic-abliterated-uncensored-ONNX',
+        name: 'Qwen3 0.6B'
       };
       const dailyLimit = 40;
       const usageStorageKey = 'vortex-ai-daily-usage';
@@ -322,13 +316,17 @@
         }
       }
 
-      async function loadModel(device = 'webgpu' in navigator ? 'webgpu' : 'wasm', model = models[modelSelect.value]) {
+      async function loadModel(device = 'webgpu' in navigator ? 'webgpu' : 'wasm') {
         updateModelProgress(0, `Preparing ${model.name}`);
         setStatus(`Loading ${model.name} for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
           if (!pipeline) {
             try {
-              ({ pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'));
+              const transformers = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+              transformers.env.backends.onnx.wasm.numThreads = self.crossOriginIsolated
+                ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1))
+                : 1;
+              ({ pipeline } = transformers);
             } catch (error) {
               throw new Error(`Could not load the AI runtime from jsDelivr: ${error.message || 'network request failed'}`);
             }
@@ -354,7 +352,6 @@
         button.disabled = busy || !usageReady || usageCount >= dailyLimit;
         promptInput.disabled = busy || !usageReady || usageCount >= dailyLimit;
         effortSelect.disabled = busy;
-        modelSelect.disabled = busy;
       }
 
       form.addEventListener('submit', async (event) => {
@@ -395,15 +392,14 @@
 
         const selectedEffort = effortSettings[effortSelect.value] ? effortSelect.value : 'balanced';
         const settings = effortSettings[selectedEffort];
-        const selectedModel = models[modelSelect.value] ?? models.medium;
         const history = conversation.slice(-8);
         addMessage('user', prompt);
         promptInput.value = '';
         const typing = addTypingIndicator();
         setBusy(true);
         try {
-          if (!generator || generatorModelId !== selectedModel.id) {
-            generator = await loadModel(undefined, selectedModel);
+          if (!generator || generatorModelId !== model.id) {
+            generator = await loadModel();
           }
           setStatus(`Preparing a ${selectedEffort} response…`);
           const messages = [
@@ -423,7 +419,7 @@
             if (generatorDevice !== 'webgpu') throw error;
             console.warn('Vortex AI WebGPU generation failed; retrying with the CPU runtime.', error);
             setStatus('WebGPU generation failed. Switching to the compatible CPU runtime…');
-            generator = await loadModel('wasm', selectedModel);
+            generator = await loadModel('wasm');
             setStatus(`Preparing a ${selectedEffort} response on the compatible runtime…`);
             result = await generator(messages, generationOptions);
           }
@@ -457,15 +453,6 @@
         welcome.hidden = false;
         setStatus('New conversation. Your daily usage count is unchanged.');
         promptInput.focus();
-      });
-
-      modelSelect.addEventListener('change', () => {
-        generator = undefined;
-        generatorDevice = undefined;
-        generatorModelId = undefined;
-        progressPanel.hidden = true;
-        const selectedModel = models[modelSelect.value];
-        setStatus(`${selectedModel.name} will load when you send a message${modelSelect.value === 'large' ? '; the first download may be several GB' : ''}.`);
       });
 
       promptInput.addEventListener('keydown', (event) => {
