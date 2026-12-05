@@ -137,7 +137,7 @@
             <textarea id="prompt" rows="2" maxlength="6000" placeholder="Message Vortex AI…" required></textarea>
             <div class="composer-controls">
               <div class="control-group">
-                <span class="usage" aria-label="Local AI model">Qwen3 0.6B · Local</span>
+                <span class="usage" aria-label="Local AI model">Qwen3 0.6B · ONNX q4</span>
                 <select id="effort" aria-label="Response effort">
                   <option value="quick">Quick</option>
                   <option value="balanced" selected>Balanced</option>
@@ -180,20 +180,19 @@
       const faceMarkup = `<div class="face" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 17c0-7 4.7-12 12-12s12 5 12 12v6.5c0 6.3-4.8 10.5-12 10.5S8 29.8 8 23.5V17Z" fill="#D97757"/><path d="M14 19.5h.1m11.8 0h.1" stroke="#FFF8F3" stroke-width="3.5" stroke-linecap="round"/><path d="M15.5 25c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7" stroke="#773E31" stroke-width="2" stroke-linecap="round"/><path d="M7 17c0-8 5-13 13-13s13 5 13 13" stroke="#B95D43" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="21" r="2" fill="#D97757"/><circle cx="33" cy="21" r="2" fill="#D97757"/></svg></div>`;
       const effortSettings = {
         quick: {
-          maxNewTokens: 128,
-          instruction: 'Give a direct, concise answer. Focus on the most useful result and skip unnecessary background.'
+          maxNewTokens: 96,
+          instruction: 'Answer the user’s specific question directly. Do not greet the user or offer generic help. Be concise and include the actual answer.'
         },
         balanced: {
-          maxNewTokens: 256,
-          instruction: 'Give a clear, useful answer with enough explanation to address the request. Organize it simply.'
+          maxNewTokens: 160,
+          instruction: 'Answer the user’s specific question first. Do not greet the user or offer generic help. Give a clear explanation and useful details.'
         },
         deep: {
-          maxNewTokens: 512,
-          instruction: 'Consider the request carefully and give a thorough, well-structured answer. Include relevant caveats, examples, and practical steps without unnecessary repetition.'
+          maxNewTokens: 256,
+          instruction: 'Answer the user’s specific question first. Do not greet the user or offer generic help. Explain your reasoning clearly, with relevant examples and caveats, without repetition.'
         }
       };
       let generator;
-      let generatorDevice;
       let generatorModelId;
       let conversation = [];
       let usageDate;
@@ -316,9 +315,9 @@
         }
       }
 
-      async function loadModel(device = 'webgpu' in navigator ? 'webgpu' : 'wasm') {
+      async function loadModel() {
         updateModelProgress(0, `Preparing ${model.name}`);
-        setStatus(`Loading ${model.name} for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
+        setStatus(`Loading the ${model.name} ONNX q4 model with the browser WASM runtime; the first download may take a few minutes.`);
         try {
           if (!pipeline) {
             try {
@@ -326,24 +325,22 @@
               transformers.env.backends.onnx.wasm.numThreads = self.crossOriginIsolated
                 ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1))
                 : 1;
+              transformers.env.backends.onnx.wasm.proxy = true;
               ({ pipeline } = transformers);
             } catch (error) {
               throw new Error(`Could not load the AI runtime from jsDelivr: ${error.message || 'network request failed'}`);
             }
           }
           const loaded = await pipeline('text-generation', model.id, {
-            dtype: device === 'webgpu' ? 'q4f16' : 'q4',
-            device,
+            dtype: 'q4',
+            device: 'wasm',
             progress_callback: handleModelProgress
           });
-          generatorDevice = device;
           generatorModelId = model.id;
           updateModelProgress(100, `${model.name} ready`);
           return loaded;
         } catch (error) {
-          if (device !== 'webgpu') throw error;
-          setStatus('WebGPU could not start. Trying the compatible CPU runtime…');
-          return loadModel('wasm', model);
+          throw new Error(`Could not load the ONNX q4 model: ${error.message || 'unknown error'}`);
         }
       }
 
@@ -403,26 +400,19 @@
           }
           setStatus(`Preparing a ${selectedEffort} response…`);
           const messages = [
-            { role: 'system', content: `You are Vortex, a helpful assistant. ${settings.instruction}` },
+            { role: 'system', content: `You are Vortex, a knowledgeable assistant. ${settings.instruction} If you do not know the answer, say so plainly instead of changing the subject.` },
             ...history,
             { role: 'user', content: prompt }
           ];
           const generationOptions = {
             max_new_tokens: settings.maxNewTokens,
-            do_sample: false,
+            do_sample: true,
+            temperature: 0.6,
+            top_p: 0.95,
+            top_k: 20,
             tokenizer_encode_kwargs: { enable_thinking: false }
           };
-          let result;
-          try {
-            result = await generator(messages, generationOptions);
-          } catch (error) {
-            if (generatorDevice !== 'webgpu') throw error;
-            console.warn('Vortex AI WebGPU generation failed; retrying with the CPU runtime.', error);
-            setStatus('WebGPU generation failed. Switching to the compatible CPU runtime…');
-            generator = await loadModel('wasm');
-            setStatus(`Preparing a ${selectedEffort} response on the compatible runtime…`);
-            result = await generator(messages, generationOptions);
-          }
+          const result = await generator(messages, generationOptions);
           const generated = result[0]?.generated_text;
           const answer = Array.isArray(generated)
             ? generated.at(-1)?.content
