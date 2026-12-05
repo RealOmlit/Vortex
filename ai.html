@@ -3,132 +3,149 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090b12" />
+    <meta name="theme-color" content="#101116" />
     <title>Vortex AI</title>
     <style>
       :root {
         color-scheme: dark;
         font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-        color: #f5f6ff;
-        background: #090b12;
+        color: #eeedf4;
+        background: #101116;
         font-synthesis: none;
+        --muted: #9c9ba8;
+        --line: #2b2b34;
+        --accent: #b7a5ff;
       }
 
       * { box-sizing: border-box; }
 
-      body {
-        min-height: 100vh;
-        margin: 0;
-        padding: clamp(20px, 5vw, 56px);
-        background: radial-gradient(ellipse at 18% 0%, #272451 0, #111426 42%, #090b12 78%);
-      }
+      body { min-height: 100vh; margin: 0; background: #101116; }
+      button, textarea, select { font: inherit; }
+      button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-      main { width: min(100%, 900px); margin: 0 auto; }
-      .eyebrow { color: #83e9f4; font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
-      h1 { margin: 10px 0 8px; font-size: clamp(32px, 6vw, 52px); letter-spacing: -.055em; }
-      .intro, .hint { color: #aeb3cc; line-height: 1.6; }
-      .intro { margin: 0 0 28px; }
+      .app { display: grid; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto 1fr auto; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; width: min(100%, 920px); margin: 0 auto; padding: 22px 28px; }
+      .brand { display: flex; align-items: center; gap: 11px; color: #e7e5ed; font-size: 15px; font-weight: 650; letter-spacing: -.02em; }
+      .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #49425f; border-radius: 11px; background: #211e2c; color: var(--accent); font-size: 17px; }
+      .clear-button { padding: 8px 11px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+      .clear-button:hover { border-color: var(--line); color: #eeedf4; }
 
-      .panel {
-        padding: clamp(16px, 3vw, 26px);
-        border: 1px solid rgba(207, 216, 255, .14);
-        border-radius: 22px;
-        background: rgba(10, 12, 22, .76);
-        box-shadow: 0 28px 80px #0007;
-      }
+      .conversation { width: min(100%, 760px); margin: 0 auto; padding: 38px 28px 48px; }
+      .welcome { display: grid; min-height: 45vh; align-content: center; justify-items: center; text-align: center; }
+      .face { display: grid; width: 56px; height: 56px; flex: 0 0 auto; place-items: center; border: 1px solid #665889; border-radius: 20px; background: linear-gradient(145deg, #39304b, #201e2b); box-shadow: 0 8px 30px #0004, inset 0 1px #ffffff18; }
+      .face svg { width: 34px; height: 34px; overflow: visible; }
+      .welcome h1 { margin: 22px 0 8px; font-size: clamp(26px, 5vw, 36px); font-weight: 560; letter-spacing: -.055em; }
+      .welcome p { max-width: 430px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
 
-      label { display: block; margin-bottom: 10px; color: #c7cbe0; font-size: 13px; font-weight: 700; }
-      textarea {
-        display: block;
-        width: 100%;
-        min-height: 150px;
-        resize: vertical;
-        padding: 14px;
-        border: 1px solid #44445f;
-        border-radius: 12px;
-        outline: none;
-        background: rgba(18, 20, 37, .9);
-        color: inherit;
-        font: inherit;
-        line-height: 1.55;
-      }
+      .messages { display: flex; flex-direction: column; gap: 28px; }
+      .message { display: flex; align-items: flex-start; gap: 14px; animation: appear .2s ease-out; }
+      .message .face { width: 34px; height: 34px; border-radius: 12px; }
+      .message .face svg { width: 23px; height: 23px; }
+      .message-content { min-width: 0; padding-top: 5px; color: #e8e7ed; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
+      .message.user { justify-content: flex-end; }
+      .message.user .message-content { max-width: min(82%, 590px); padding: 11px 15px; border: 1px solid #34313d; border-radius: 17px 17px 4px 17px; background: #22212a; }
+      .typing { display: inline-flex; height: 20px; align-items: center; gap: 5px; }
+      .typing span { width: 6px; height: 6px; border-radius: 50%; background: #b7a5ff; animation: bounce .7s ease-in-out infinite alternate; }
+      .typing span:nth-child(2) { animation-delay: .14s; }
+      .typing span:nth-child(3) { animation-delay: .28s; }
 
-      textarea:focus { border-color: #8e85ff; box-shadow: 0 0 0 3px rgba(129, 117, 255, .18); }
-      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
-
-      button {
-        min-height: 44px;
-        padding: 10px 20px;
-        border: 0;
-        border-radius: 12px;
-        background: linear-gradient(110deg, #8277ff, #4eb9e8);
-        color: #fff;
-        font: inherit;
-        font-weight: 750;
-        cursor: pointer;
-      }
-
-      button:disabled { cursor: wait; filter: grayscale(.35); opacity: .7; }
-      #status { min-height: 20px; margin: 0; color: #aeb3cc; font-size: 13px; }
+      .composer-area { position: sticky; bottom: 0; padding: 18px 24px 20px; background: linear-gradient(180deg, #10111600, #101116 20%); }
+      .composer-wrap { width: min(100%, 700px); margin: 0 auto; }
+      .composer { padding: 14px 14px 10px; border: 1px solid #383741; border-radius: 18px; background: #1b1a21; box-shadow: 0 10px 40px #0003; transition: border-color .15s ease; }
+      .composer:focus-within { border-color: #655b7e; }
+      textarea { display: block; width: 100%; min-height: 54px; max-height: 180px; resize: vertical; padding: 3px 4px 10px; border: 0; outline: 0; background: transparent; color: #f0eff4; font-size: 14px; line-height: 1.6; }
+      textarea::placeholder { color: #898894; }
+      .composer-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      select { max-width: 160px; padding: 7px 25px 7px 10px; border: 1px solid #3b3943; border-radius: 9px; background: #222129; color: #d3d1db; font-size: 12px; cursor: pointer; }
+      .send-button { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 11px; background: #d6cbff; color: #211a31; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+      .send-button:hover:not(:disabled) { transform: translateY(-1px); background: #e5dcff; }
+      .send-button:disabled { cursor: wait; opacity: .48; }
+      .send-button svg { width: 17px; height: 17px; }
+      .usage { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .hint { margin: 9px 4px 0; color: #777681; font-size: 11px; line-height: 1.5; text-align: center; }
+      #status { min-height: 16px; margin: 8px 4px 0; color: var(--muted); font-size: 11px; text-align: center; }
       #status[data-error="true"] { color: #ff9aab; }
 
-      .model-progress { margin-top: 20px; }
+      .model-progress { width: min(100%, 700px); margin: 0 auto 10px; }
       .model-progress[hidden] { display: none; }
-      .model-progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #aeb3cc; font-size: 12px; }
+      .model-progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: var(--muted); font-size: 11px; }
       #model-progress-percent { color: #e4e6ff; font-variant-numeric: tabular-nums; }
-      .model-progress-track { height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
-      #model-progress-bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8277ff, #4eb9e8); box-shadow: 0 0 16px rgba(129,117,255,.6); transition: width .15s ease; }
+      .model-progress-track { height: 4px; overflow: hidden; border-radius: 999px; background: #ffffff19; }
+      #model-progress-bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9e8aff, #74d4e4); transition: width .15s ease; }
 
-      .hint { margin: 14px 0 0; font-size: 12px; }
-      #output {
-        min-height: 80px;
-        margin: 20px 0 0;
-        padding: 16px;
-        overflow-wrap: anywhere;
-        border: 1px solid rgba(207, 216, 255, .1);
-        border-radius: 12px;
-        background: rgba(0, 0, 0, .2);
-        color: #f0efff;
-        font: inherit;
-        line-height: 1.65;
-        white-space: pre-wrap;
+      @keyframes bounce { to { transform: translateY(-5px); opacity: .55; } }
+      @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       }
-
       @media (max-width: 520px) {
-        body { padding: 24px 16px; }
-        .actions { align-items: stretch; flex-direction: column; }
-        button { width: 100%; }
+        .topbar { padding: 16px 18px; }
+        .conversation { padding: 20px 18px 30px; }
+        .composer-area { padding: 12px 14px 14px; }
+        .message { gap: 10px; }
+        .message-content { font-size: 13px; }
+        .usage { font-size: 10px; }
       }
     </style>
   </head>
   <body>
-    <main>
-      <div class="eyebrow">Vortex · Local AI</div>
-      <h1>Vortex AI</h1>
-      <p class="intro">Ask a question and generate a response in your browser. The model is downloaded and run on your device.</p>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> Vortex AI</div>
+        <button class="clear-button" id="clear-chat" type="button">New chat</button>
+      </header>
 
-      <section class="panel" aria-label="AI chat">
-        <form id="prompt-form">
-          <label for="prompt">YOUR PROMPT</label>
-          <textarea id="prompt" rows="5" placeholder="What would you like to ask?" required></textarea>
-          <div class="actions">
-            <button id="run" type="submit">Generate response</button>
-            <p id="status" role="status" aria-live="polite">Ready. The model downloads the first time you generate.</p>
+      <main class="conversation" id="conversation" aria-label="Conversation">
+        <section class="welcome" id="welcome">
+          <div class="face" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M8 16.5c0-6.2 4.8-10.5 12-10.5s12 4.3 12 10.5v7c0 6.4-4.8 10.5-12 10.5S8 29.9 8 23.5v-7Z" fill="#C5B5FF"/>
+              <path d="M13.5 19.5h.1m12.8 0h.1" stroke="#282238" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M15 25.5c1.4 2 3 3 5 3s3.6-1 5-3" stroke="#51436D" stroke-width="2" stroke-linecap="round"/>
+              <path d="M6 17c0-7.5 5.3-13 14-13s14 5.5 14 13" stroke="#9D88DA" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="7" cy="21" r="2" fill="#8A78BC"/><circle cx="33" cy="21" r="2" fill="#8A78BC"/>
+            </svg>
           </div>
-          <div class="model-progress" id="model-progress" hidden>
-            <div class="model-progress-heading">
-              <span id="model-progress-label">Downloading model files</span>
-              <span id="model-progress-percent">0%</span>
-            </div>
-            <div class="model-progress-track" role="progressbar" aria-label="AI model download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div id="model-progress-bar"></div>
-            </div>
+          <h1>What’s on your mind?</h1>
+          <p>Ask anything. Your conversation runs locally in your browser, right on your device.</p>
+        </section>
+        <section class="messages" id="messages" aria-live="polite" aria-label="Chat messages"></section>
+      </main>
+
+      <footer class="composer-area">
+        <div class="model-progress" id="model-progress" hidden>
+          <div class="model-progress-heading">
+            <span id="model-progress-label">Downloading model files</span>
+            <span id="model-progress-percent">0%</span>
           </div>
-        </form>
-        <p class="hint">Generation runs locally after the model files load. Performance depends on your device; WebGPU is used when available.</p>
-        <pre id="output" aria-live="polite"></pre>
-      </section>
-    </main>
+          <div class="model-progress-track" role="progressbar" aria-label="AI model download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="model-progress-bar"></div>
+          </div>
+        </div>
+        <div class="composer-wrap">
+          <form id="prompt-form" class="composer">
+            <label for="prompt" hidden>Message Vortex AI</label>
+            <textarea id="prompt" rows="2" maxlength="6000" placeholder="Message Vortex AI…" required></textarea>
+            <div class="composer-controls">
+              <div class="control-group">
+                <select id="effort" aria-label="Response effort">
+                  <option value="quick">Quick</option>
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="deep">Deep</option>
+                </select>
+                <span class="usage" id="usage" aria-live="polite">40 prompts left today</span>
+              </div>
+              <button class="send-button" id="run" type="submit" aria-label="Send message" title="Send message">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 15V4m0 0L5.5 8.5M10 4l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </form>
+          <p class="hint">Quick, balanced, and deep modes adjust response detail and length. Up to 40 prompts per day.</p>
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+      </footer>
+    </div>
 
     <script type="module">
       import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
@@ -136,20 +153,131 @@
       const form = document.getElementById('prompt-form');
       const promptInput = document.getElementById('prompt');
       const status = document.getElementById('status');
-      const output = document.getElementById('output');
+      const messagesElement = document.getElementById('messages');
+      const welcome = document.getElementById('welcome');
       const button = document.getElementById('run');
+      const effortSelect = document.getElementById('effort');
+      const usageLabel = document.getElementById('usage');
+      const clearButton = document.getElementById('clear-chat');
       const progressPanel = document.getElementById('model-progress');
       const progressLabel = document.getElementById('model-progress-label');
       const progressPercent = document.getElementById('model-progress-percent');
       const progressBar = document.getElementById('model-progress-bar');
       const progressTrack = document.querySelector('.model-progress-track');
       const modelId = 'onnx-community/Qwen3-0.6B-ONNX';
+      const dailyLimit = 40;
+      const usageStorageKey = 'vortex-ai-daily-usage';
+      const faceMarkup = `<div class="face" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 16.5c0-6.2 4.8-10.5 12-10.5s12 4.3 12 10.5v7c0 6.4-4.8 10.5-12 10.5S8 29.9 8 23.5v-7Z" fill="#C5B5FF"/><path d="M13.5 19.5h.1m12.8 0h.1" stroke="#282238" stroke-width="3.5" stroke-linecap="round"/><path d="M15 25.5c1.4 2 3 3 5 3s3.6-1 5-3" stroke="#51436D" stroke-width="2" stroke-linecap="round"/><path d="M6 17c0-7.5 5.3-13 14-13s14 5.5 14 13" stroke="#9D88DA" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="21" r="2" fill="#8A78BC"/><circle cx="33" cy="21" r="2" fill="#8A78BC"/></svg></div>`;
+      const effortSettings = {
+        quick: {
+          maxNewTokens: 128,
+          instruction: 'Give a direct, concise answer. Focus on the most useful result and skip unnecessary background.'
+        },
+        balanced: {
+          maxNewTokens: 256,
+          instruction: 'Give a clear, useful answer with enough explanation to address the request. Organize it simply.'
+        },
+        deep: {
+          maxNewTokens: 512,
+          instruction: 'Consider the request carefully and give a thorough, well-structured answer. Include relevant caveats, examples, and practical steps without unnecessary repetition.'
+        }
+      };
       let generator;
       let generatorDevice;
+      let conversation = [];
+      let usageDate;
+      let usageCount = 0;
+      let usageReady = false;
+      let isBusy = false;
+
+      function localDateKey() {
+        const now = new Date();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${now.getFullYear()}-${month}-${day}`;
+      }
 
       function setStatus(message, isError = false) {
         status.textContent = message;
         status.dataset.error = String(isError);
+      }
+
+      function renderUsage() {
+        const remaining = Math.max(0, dailyLimit - usageCount);
+        usageLabel.textContent = `${remaining} prompt${remaining === 1 ? '' : 's'} left today`;
+        usageLabel.title = `${usageCount} of ${dailyLimit} prompts used today`;
+      }
+
+      function initializeUsage() {
+        const today = localDateKey();
+        const stored = localStorage.getItem(usageStorageKey);
+        if (stored) {
+          const record = JSON.parse(stored);
+          if (!record || typeof record.date !== 'string' || !Number.isInteger(record.count) || record.count < 0) {
+            throw new Error('Your saved daily usage counter is invalid. Clear this site’s local storage to continue.');
+          }
+          usageDate = record.date;
+          usageCount = record.date === today ? record.count : 0;
+        } else {
+          usageDate = today;
+          usageCount = 0;
+        }
+        usageReady = true;
+        renderUsage();
+      }
+
+      function saveUsage() {
+        const today = localDateKey();
+        if (usageDate !== today) {
+          usageDate = today;
+          usageCount = 0;
+        }
+        if (usageCount >= dailyLimit) return false;
+        usageCount += 1;
+        localStorage.setItem(usageStorageKey, JSON.stringify({ date: usageDate, count: usageCount }));
+        renderUsage();
+        return true;
+      }
+
+      function refreshDailyUsage() {
+        const today = localDateKey();
+        if (!usageReady || usageDate === today) return;
+        usageDate = today;
+        usageCount = 0;
+        localStorage.setItem(usageStorageKey, JSON.stringify({ date: usageDate, count: usageCount }));
+        renderUsage();
+        setBusy(false);
+        setStatus('Your daily prompt limit has reset.');
+      }
+
+      function handleUsageStorageError(error) {
+        console.error('Vortex AI could not update daily usage:', error);
+        usageReady = false;
+        setBusy(false);
+        setStatus(`Could not update the daily usage limit: ${error.message || 'browser storage is unavailable'}`, true);
+      }
+
+      function addMessage(role, text) {
+        const message = document.createElement('article');
+        message.className = `message ${role}`;
+        if (role === 'assistant') message.innerHTML = faceMarkup;
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        content.textContent = text;
+        message.append(content);
+        messagesElement.append(message);
+        welcome.hidden = true;
+        message.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        return message;
+      }
+
+      function addTypingIndicator() {
+        const message = document.createElement('article');
+        message.className = 'message assistant';
+        message.innerHTML = `${faceMarkup}<div class="message-content"><span class="typing" role="status" aria-label="Vortex AI is thinking"><span></span><span></span><span></span></span></div>`;
+        messagesElement.append(message);
+        message.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        return message;
       }
 
       function updateModelProgress(value, label) {
@@ -175,7 +303,7 @@
         }
       }
 
-      async function loadModel(device = 'gpu' in navigator ? 'webgpu' : 'wasm') {
+      async function loadModel(device = 'webgpu' in navigator ? 'webgpu' : 'wasm') {
         updateModelProgress(0, 'Preparing model files');
         setStatus(`Loading the AI model for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
@@ -194,31 +322,74 @@
         }
       }
 
+      function setBusy(busy) {
+        isBusy = busy;
+        button.disabled = busy || !usageReady || usageCount >= dailyLimit;
+        promptInput.disabled = busy || !usageReady || usageCount >= dailyLimit;
+        effortSelect.disabled = busy;
+      }
+
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (isBusy) return;
+        if (!usageReady) {
+          setStatus('The daily usage limit could not be loaded. Check browser storage permissions and reload.', true);
+          return;
+        }
         const prompt = promptInput.value.trim();
         if (!prompt) {
-          setStatus('Enter a prompt before generating.', true);
+          setStatus('Enter a message before sending.', true);
           promptInput.focus();
           return;
         }
+        if (prompt.length > 6000) {
+          setStatus('Messages are limited to 6,000 characters.', true);
+          return;
+        }
+        if (usageCount >= dailyLimit) {
+          setStatus('You’ve reached today’s generous limit of 40 prompts. It resets tomorrow.', true);
+          return;
+        }
 
-        button.disabled = true;
-        output.textContent = '';
+        try {
+          if (!saveUsage()) {
+            setStatus('You’ve reached today’s generous limit of 40 prompts. It resets tomorrow.', true);
+            setBusy(false);
+            return;
+          }
+        } catch (error) {
+          console.error('Vortex AI could not save daily usage:', error);
+          usageReady = false;
+          setBusy(false);
+          setStatus(`Could not save your usage limit: ${error.message || 'browser storage is unavailable'}`, true);
+          return;
+        }
+
+        const selectedEffort = effortSettings[effortSelect.value] ? effortSelect.value : 'balanced';
+        const settings = effortSettings[selectedEffort];
+        const history = conversation.slice(-8);
+        addMessage('user', prompt);
+        promptInput.value = '';
+        const typing = addTypingIndicator();
+        setBusy(true);
         try {
           generator ??= await loadModel();
-          setStatus('Generating response…');
-          const messages = [{ role: 'user', content: prompt }];
+          setStatus(`Preparing a ${selectedEffort} response…`);
+          const messages = [
+            { role: 'system', content: `You are Vortex, a helpful assistant. ${settings.instruction}` },
+            ...history,
+            { role: 'user', content: prompt }
+          ];
           let result;
           try {
-            result = await generator(messages, { max_new_tokens: 250 });
+            result = await generator(messages, { max_new_tokens: settings.maxNewTokens });
           } catch (error) {
             if (generatorDevice !== 'webgpu') throw error;
             console.warn('Vortex AI WebGPU generation failed; retrying with the CPU runtime.', error);
             setStatus('WebGPU generation failed. Switching to the compatible CPU runtime…');
             generator = await loadModel('wasm');
-            setStatus('Generating response with the CPU runtime…');
-            result = await generator(messages, { max_new_tokens: 250 });
+            setStatus(`Preparing a ${selectedEffort} response on the compatible runtime…`);
+            result = await generator(messages, { max_new_tokens: settings.maxNewTokens });
           }
           const generated = result[0]?.generated_text;
           const answer = Array.isArray(generated)
@@ -227,15 +398,60 @@
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
           }
-          output.textContent = answer;
+          typing.remove();
+          addMessage('assistant', answer.trim());
+          conversation.push({ role: 'user', content: prompt }, { role: 'assistant', content: answer.trim() });
           setStatus('Response ready.');
         } catch (error) {
           console.error('Vortex AI generation failed:', error);
+          typing.remove();
           setStatus(`Could not generate a response: ${error.message || 'unknown error'}`, true);
         } finally {
-          button.disabled = false;
+          setBusy(false);
+          if (usageCount >= dailyLimit) {
+            setStatus('You’ve reached today’s generous limit of 40 prompts. It resets tomorrow.');
+          }
         }
       });
+
+      clearButton.addEventListener('click', () => {
+        if (isBusy) return;
+        conversation = [];
+        messagesElement.replaceChildren();
+        welcome.hidden = false;
+        setStatus('New conversation. Your daily usage count is unchanged.');
+        promptInput.focus();
+      });
+
+      promptInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      try {
+        initializeUsage();
+      } catch (error) {
+        console.error('Vortex AI could not initialize daily usage:', error);
+        setStatus(`Could not initialize the daily usage limit: ${error.message || 'browser storage is unavailable'}`, true);
+        setBusy(false);
+      }
+
+      window.addEventListener('focus', () => {
+        try {
+          refreshDailyUsage();
+        } catch (error) {
+          handleUsageStorageError(error);
+        }
+      });
+      window.setInterval(() => {
+        try {
+          refreshDailyUsage();
+        } catch (error) {
+          handleUsageStorageError(error);
+        }
+      }, 30_000);
     </script>
   </body>
 </html>
