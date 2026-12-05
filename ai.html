@@ -173,18 +173,6 @@
         id: 'onnx-community/Qwen3-0.6B-heretic-abliterated-uncensored-ONNX',
         name: 'Qwen3 0.6B'
       };
-      const chatTemplate = `{%- for message in messages %}
-{%- if message.role == 'system' and loop.first %}
-{{- '<|im_start|>system\\n' + message.content + '<|im_end|>\\n' }}
-{%- elif message.role == 'user' %}
-{{- '<|im_start|>user\\n' + message.content + '<|im_end|>\\n' }}
-{%- elif message.role == 'assistant' %}
-{{- '<|im_start|>assistant\\n' + message.content + '<|im_end|>\\n' }}
-{%- endif %}
-{%- endfor %}
-{%- if add_generation_prompt %}
-{{- '<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n' }}
-{%- endif %}`;
       const dailyLimit = 40;
       const usageStorageKey = 'vortex-ai-daily-usage';
       const faceMarkup = `<div class="face" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 17c0-7 4.7-12 12-12s12 5 12 12v6.5c0 6.3-4.8 10.5-12 10.5S8 29.8 8 23.5V17Z" fill="#D97757"/><path d="M14 19.5h.1m11.8 0h.1" stroke="#FFF8F3" stroke-width="3.5" stroke-linecap="round"/><path d="M15.5 25c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7" stroke="#773E31" stroke-width="2" stroke-linecap="round"/><path d="M7 17c0-8 5-13 13-13s13 5 13 13" stroke="#B95D43" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="21" r="2" fill="#D97757"/><circle cx="33" cy="21" r="2" fill="#D97757"/></svg></div>`;
@@ -346,7 +334,6 @@
             device: 'wasm',
             progress_callback: handleModelProgress
           });
-          loaded.tokenizer.chat_template = chatTemplate;
           generatorModelId = model.id;
           updateModelProgress(100, `${model.name} ready`);
           return loaded;
@@ -415,14 +402,9 @@
             ...history,
             { role: 'user', content: prompt }
           ];
-          const modelPrompt = generator.tokenizer.apply_chat_template(messages, {
-            chat_template: chatTemplate,
-            tokenize: false,
-            add_generation_prompt: true
-          });
-          if (typeof modelPrompt !== 'string' || !modelPrompt) {
-            throw new Error('The Qwen chat template did not produce a text prompt.');
-          }
+          const modelPrompt = messages
+            .map(({ role, content }) => `<|im_start|>${role}\n${content}<|im_end|>\n`)
+            .join('') + '<|im_start|>assistant\n<think>\n\n</think>\n\n';
           const generationOptions = {
             max_new_tokens: settings.maxNewTokens,
             do_sample: true,
