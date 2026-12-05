@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b12" />
+    <title>Vortex AI</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        color: #f5f6ff;
+        background: #090b12;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: clamp(20px, 5vw, 56px);
+        background: radial-gradient(ellipse at 18% 0%, #272451 0, #111426 42%, #090b12 78%);
+      }
+
+      main { width: min(100%, 900px); margin: 0 auto; }
+      .eyebrow { color: #83e9f4; font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+      h1 { margin: 10px 0 8px; font-size: clamp(32px, 6vw, 52px); letter-spacing: -.055em; }
+      .intro, .hint { color: #aeb3cc; line-height: 1.6; }
+      .intro { margin: 0 0 28px; }
+
+      .panel {
+        padding: clamp(16px, 3vw, 26px);
+        border: 1px solid rgba(207, 216, 255, .14);
+        border-radius: 22px;
+        background: rgba(10, 12, 22, .76);
+        box-shadow: 0 28px 80px #0007;
+      }
+
+      label { display: block; margin-bottom: 10px; color: #c7cbe0; font-size: 13px; font-weight: 700; }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 150px;
+        resize: vertical;
+        padding: 14px;
+        border: 1px solid #44445f;
+        border-radius: 12px;
+        outline: none;
+        background: rgba(18, 20, 37, .9);
+        color: inherit;
+        font: inherit;
+        line-height: 1.55;
+      }
+
+      textarea:focus { border-color: #8e85ff; box-shadow: 0 0 0 3px rgba(129, 117, 255, .18); }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
+
+      button {
+        min-height: 44px;
+        padding: 10px 20px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(110deg, #8277ff, #4eb9e8);
+        color: #fff;
+        font: inherit;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      button:disabled { cursor: wait; filter: grayscale(.35); opacity: .7; }
+      #status { min-height: 20px; margin: 0; color: #aeb3cc; font-size: 13px; }
+      #status[data-error="true"] { color: #ff9aab; }
+
+      .hint { margin: 14px 0 0; font-size: 12px; }
+      #output {
+        min-height: 80px;
+        margin: 20px 0 0;
+        padding: 16px;
+        overflow-wrap: anywhere;
+        border: 1px solid rgba(207, 216, 255, .1);
+        border-radius: 12px;
+        background: rgba(0, 0, 0, .2);
+        color: #f0efff;
+        font: inherit;
+        line-height: 1.65;
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 520px) {
+        body { padding: 24px 16px; }
+        .actions { align-items: stretch; flex-direction: column; }
+        button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">Vortex · Local AI</div>
+      <h1>Vortex AI</h1>
+      <p class="intro">Ask a question and generate a response in your browser. The model is downloaded and run on your device.</p>
+
+      <section class="panel" aria-label="AI chat">
+        <form id="prompt-form">
+          <label for="prompt">YOUR PROMPT</label>
+          <textarea id="prompt" rows="5" placeholder="What would you like to ask?" required></textarea>
+          <div class="actions">
+            <button id="run" type="submit">Generate response</button>
+            <p id="status" role="status" aria-live="polite">Ready. The model downloads the first time you generate.</p>
+          </div>
+        </form>
+        <p class="hint">Generation runs locally after the model files load. Performance depends on your device; WebGPU is used when available.</p>
+        <pre id="output" aria-live="polite"></pre>
+      </section>
+    </main>
+
+    <script type="module">
+      import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+
+      const form = document.getElementById('prompt-form');
+      const promptInput = document.getElementById('prompt');
+      const status = document.getElementById('status');
+      const output = document.getElementById('output');
+      const button = document.getElementById('run');
+      const modelId = 'onnx-community/Qwen3-0.6B-heretic-abliterated-uncensored-ONNX';
+      let generator;
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.dataset.error = String(isError);
+      }
+
+      async function loadModel() {
+        const device = 'gpu' in navigator ? 'webgpu' : 'wasm';
+        setStatus(`Loading the AI model for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
+        try {
+          return await pipeline('text-generation', modelId, { dtype: 'q4', device });
+        } catch (error) {
+          if (device !== 'webgpu') throw error;
+          setStatus('WebGPU could not start. Trying the compatible CPU runtime…');
+          return pipeline('text-generation', modelId, { dtype: 'q4', device: 'wasm' });
+        }
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const prompt = promptInput.value.trim();
+        if (!prompt) {
+          setStatus('Enter a prompt before generating.', true);
+          promptInput.focus();
+          return;
+        }
+
+        button.disabled = true;
+        output.textContent = '';
+        try {
+          generator ??= await loadModel();
+          setStatus('Generating response…');
+          const result = await generator(
+            [{ role: 'user', content: prompt }],
+            { max_new_tokens: 250 }
+          );
+          const generated = result[0]?.generated_text;
+          const answer = Array.isArray(generated)
+            ? generated.at(-1)?.content
+            : generated;
+          if (typeof answer !== 'string' || !answer.trim()) {
+            throw new Error('The model returned an empty response.');
+          }
+          output.textContent = answer;
+          setStatus('Response ready.');
+        } catch (error) {
+          console.error('Vortex AI generation failed:', error);
+          setStatus(`Could not generate a response: ${error.message || 'unknown error'}`, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
