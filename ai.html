@@ -139,9 +139,7 @@
               <div class="control-group">
                 <span class="usage" aria-label="Local AI model">Qwen3 0.6B · ONNX q4</span>
                 <select id="effort" aria-label="Response effort">
-                  <option value="quick">Quick</option>
-                  <option value="balanced" selected>Balanced</option>
-                  <option value="deep">Deep</option>
+                  <option value="balanced" selected>Adaptive</option>
                 </select>
                 <span class="usage" id="usage" aria-live="polite">40 prompts left today</span>
               </div>
@@ -417,16 +415,26 @@
             do_sample: true,
             temperature: 0.6,
             top_p: 0.95,
-            top_k: 20,
-            return_full_text: false
+            top_k: 20
           };
-          const result = await generator(modelPrompt, generationOptions);
-          const generated = result[0]?.generated_text;
-          const answer = Array.isArray(generated)
-            ? generated.at(-1)?.content
-            : typeof generated === 'string' && generated.startsWith(modelPrompt)
-              ? generated.slice(modelPrompt.length)
-              : generated;
+          const textInputs = generator.tokenizer(modelPrompt, {
+            add_special_tokens: false,
+            padding: true,
+            truncation: true
+          });
+          const outputTokenIds = await generator.model.generate({
+            ...textInputs,
+            ...generationOptions
+          });
+          const generatedText = generator.tokenizer.batch_decode(outputTokenIds, {
+            skip_special_tokens: true
+          })[0];
+          const promptText = generator.tokenizer.batch_decode(textInputs.input_ids, {
+            skip_special_tokens: true
+          })[0];
+          const answer = generatedText.startsWith(promptText)
+            ? generatedText.slice(promptText.length)
+            : generatedText;
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
           }
