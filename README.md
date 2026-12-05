@@ -27,5 +27,6 @@ their licensed providers.
 - `sw.js` and `manifest.webmanifest` — offline shell caching and app install metadata.
 - `script/Apps/Cine/games.json` — game catalog.
 - `script/Apps/Video/` — embedded local video player.
+- `Streaming/` — movie discovery, details, search, trailers, and official service links.
 - `script/Apps/Icons/` — distinct desktop dock logos.
 - `Videos/` — desktop, lock-screen, and boot media; Rainy City is the animated desktop default.
