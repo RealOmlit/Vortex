@@ -161,8 +161,6 @@
     </div>
 
     <script type="module">
-      import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
-
       const form = document.getElementById('prompt-form');
       const promptInput = document.getElementById('prompt');
       const status = document.getElementById('status');
@@ -208,6 +206,7 @@
       let usageCount = 0;
       let usageReady = false;
       let isBusy = false;
+      let pipeline;
 
       function localDateKey() {
         const now = new Date();
@@ -327,6 +326,13 @@
         updateModelProgress(0, `Preparing ${model.name}`);
         setStatus(`Loading ${model.name} for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
+          if (!pipeline) {
+            try {
+              ({ pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'));
+            } catch (error) {
+              throw new Error(`Could not load the AI runtime from jsDelivr: ${error.message || 'network request failed'}`);
+            }
+          }
           const loaded = await pipeline('text-generation', model.id, {
             dtype: device === 'webgpu' ? 'q4f16' : 'q4',
             device,
