@@ -9,7 +9,7 @@
       :root {
         color-scheme: dark;
         font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-        color: #191918;
+        color: #EEEAE3;
         background: #191918;
         font-synthesis: none;
         --muted: #A5A29B;
@@ -20,7 +20,7 @@
 
       * { box-sizing: border-box; }
 
-      body { min-height: 100vh; margin: 0; background: #191918; }
+      body { min-height: 100vh; margin: 0; background: #191918; color: #EEEAE3; }
       button, textarea, select { font: inherit; }
       button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -33,6 +33,7 @@
 
       .conversation { width: min(100%, 760px); margin: 0 auto; padding: 38px 28px 48px; }
       .welcome { display: grid; min-height: 45vh; align-content: center; justify-items: center; text-align: center; }
+      .welcome[hidden] { display: none; }
       .face { display: grid; width: 56px; height: 56px; flex: 0 0 auto; place-items: center; border: 1px solid #674436; border-radius: 20px; background: #30231F; }
       .face svg { width: 38px; height: 38px; overflow: visible; animation: bounce 2.2s ease-in-out infinite; }
       .welcome h1 { margin: 22px 0 8px; font-family: var(--serif); font-size: clamp(30px, 5vw, 42px); font-weight: 500; letter-spacing: -.045em; }
@@ -58,7 +59,7 @@
       textarea::placeholder { color: #89867F; }
       .composer-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
       .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-      select { max-width: 160px; padding: 7px 25px 7px 10px; border: 1px solid #403E38; border-radius: 9px; background: #2C2B27; color: #DDD9D1; font-size: 12px; cursor: pointer; }
+      select { max-width: 180px; padding: 7px 25px 7px 10px; border: 1px solid #403E38; border-radius: 9px; background: #2C2B27; color: #DDD9D1; font-size: 12px; cursor: pointer; }
       .send-button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 12px; background: var(--accent); color: #211A17; cursor: pointer; transition: background .15s ease, transform .15s ease; }
       .send-button:hover:not(:disabled) { transform: translateY(-1px); background: #C96949; }
       .send-button:disabled { cursor: wait; opacity: .48; }
@@ -136,6 +137,11 @@
             <textarea id="prompt" rows="2" maxlength="6000" placeholder="Message Vortex AI…" required></textarea>
             <div class="composer-controls">
               <div class="control-group">
+                <select id="model-choice" aria-label="Local AI model">
+                  <option value="small">Small · SmolLM2 360M</option>
+                  <option value="medium" selected>Medium · Qwen3 0.6B</option>
+                  <option value="large">Large · Qwen3 4B</option>
+                </select>
                 <select id="effort" aria-label="Response effort">
                   <option value="quick">Quick</option>
                   <option value="balanced" selected>Balanced</option>
@@ -164,6 +170,7 @@
       const welcome = document.getElementById('welcome');
       const button = document.getElementById('run');
       const effortSelect = document.getElementById('effort');
+      const modelSelect = document.getElementById('model-choice');
       const usageLabel = document.getElementById('usage');
       const clearButton = document.getElementById('clear-chat');
       const progressPanel = document.getElementById('model-progress');
@@ -171,7 +178,11 @@
       const progressPercent = document.getElementById('model-progress-percent');
       const progressBar = document.getElementById('model-progress-bar');
       const progressTrack = document.querySelector('.model-progress-track');
-      const modelId = 'onnx-community/Qwen3-0.6B-ONNX';
+      const models = {
+        small: { id: 'onnx-community/SmolLM2-360M-Instruct-ONNX', name: 'SmolLM2 360M' },
+        medium: { id: 'onnx-community/Qwen3-0.6B-ONNX', name: 'Qwen3 0.6B' },
+        large: { id: 'onnx-community/Qwen3-4B-ONNX', name: 'Qwen3 4B' }
+      };
       const dailyLimit = 40;
       const usageStorageKey = 'vortex-ai-daily-usage';
       const faceMarkup = `<div class="face" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 17c0-7 4.7-12 12-12s12 5 12 12v6.5c0 6.3-4.8 10.5-12 10.5S8 29.8 8 23.5V17Z" fill="#D97757"/><path d="M14 19.5h.1m11.8 0h.1" stroke="#FFF8F3" stroke-width="3.5" stroke-linecap="round"/><path d="M15.5 25c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7" stroke="#773E31" stroke-width="2" stroke-linecap="round"/><path d="M7 17c0-8 5-13 13-13s13 5 13 13" stroke="#B95D43" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="21" r="2" fill="#D97757"/><circle cx="33" cy="21" r="2" fill="#D97757"/></svg></div>`;
@@ -191,6 +202,7 @@
       };
       let generator;
       let generatorDevice;
+      let generatorModelId;
       let conversation = [];
       let usageDate;
       let usageCount = 0;
@@ -290,7 +302,7 @@
       function updateModelProgress(value, label) {
         const percentage = Math.max(0, Math.min(100, Math.round(value)));
         progressPanel.hidden = false;
-        progressPanel.dataset.state = label === 'Model ready' ? 'ready' : 'loading';
+        progressPanel.dataset.state = label.endsWith(' ready') ? 'ready' : 'loading';
         progressLabel.textContent = label;
         progressPercent.textContent = `${percentage}%`;
         progressBar.style.width = `${percentage}%`;
@@ -311,22 +323,23 @@
         }
       }
 
-      async function loadModel(device = 'webgpu' in navigator ? 'webgpu' : 'wasm') {
-        updateModelProgress(0, 'Preparing model files');
-        setStatus(`Loading the AI model for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
+      async function loadModel(device = 'webgpu' in navigator ? 'webgpu' : 'wasm', model = models[modelSelect.value]) {
+        updateModelProgress(0, `Preparing ${model.name}`);
+        setStatus(`Loading ${model.name} for ${device === 'webgpu' ? 'WebGPU' : 'this device'}; the first download may take a few minutes.`);
         try {
-          const loaded = await pipeline('text-generation', modelId, {
+          const loaded = await pipeline('text-generation', model.id, {
             dtype: device === 'webgpu' ? 'q4f16' : 'q4',
             device,
             progress_callback: handleModelProgress
           });
           generatorDevice = device;
-          updateModelProgress(100, 'Model ready');
+          generatorModelId = model.id;
+          updateModelProgress(100, `${model.name} ready`);
           return loaded;
         } catch (error) {
           if (device !== 'webgpu') throw error;
           setStatus('WebGPU could not start. Trying the compatible CPU runtime…');
-          return loadModel('wasm');
+          return loadModel('wasm', model);
         }
       }
 
@@ -335,6 +348,7 @@
         button.disabled = busy || !usageReady || usageCount >= dailyLimit;
         promptInput.disabled = busy || !usageReady || usageCount >= dailyLimit;
         effortSelect.disabled = busy;
+        modelSelect.disabled = busy;
       }
 
       form.addEventListener('submit', async (event) => {
@@ -375,13 +389,16 @@
 
         const selectedEffort = effortSettings[effortSelect.value] ? effortSelect.value : 'balanced';
         const settings = effortSettings[selectedEffort];
+        const selectedModel = models[modelSelect.value] ?? models.medium;
         const history = conversation.slice(-8);
         addMessage('user', prompt);
         promptInput.value = '';
         const typing = addTypingIndicator();
         setBusy(true);
         try {
-          generator ??= await loadModel();
+          if (!generator || generatorModelId !== selectedModel.id) {
+            generator = await loadModel(undefined, selectedModel);
+          }
           setStatus(`Preparing a ${selectedEffort} response…`);
           const messages = [
             { role: 'system', content: `You are Vortex, a helpful assistant. ${settings.instruction}` },
@@ -400,7 +417,7 @@
             if (generatorDevice !== 'webgpu') throw error;
             console.warn('Vortex AI WebGPU generation failed; retrying with the CPU runtime.', error);
             setStatus('WebGPU generation failed. Switching to the compatible CPU runtime…');
-            generator = await loadModel('wasm');
+            generator = await loadModel('wasm', selectedModel);
             setStatus(`Preparing a ${selectedEffort} response on the compatible runtime…`);
             result = await generator(messages, generationOptions);
           }
@@ -434,6 +451,15 @@
         welcome.hidden = false;
         setStatus('New conversation. Your daily usage count is unchanged.');
         promptInput.focus();
+      });
+
+      modelSelect.addEventListener('change', () => {
+        generator = undefined;
+        generatorDevice = undefined;
+        generatorModelId = undefined;
+        progressPanel.hidden = true;
+        const selectedModel = models[modelSelect.value];
+        setStatus(`${selectedModel.name} will load when you send a message${modelSelect.value === 'large' ? '; the first download may be several GB' : ''}.`);
       });
 
       promptInput.addEventListener('keydown', (event) => {
