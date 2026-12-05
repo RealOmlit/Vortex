@@ -315,6 +315,13 @@
         }
       }
 
+      function formatChatPrompt(messages) {
+        const history = messages
+          .map(({ role, content }) => `<|im_start|>${role}\n${content}<|im_end|>\n`)
+          .join('');
+        return `${history}<|im_start|>assistant\n<think>\n\n</think>\n\n`;
+      }
+
       async function loadModel() {
         updateModelProgress(0, `Preparing ${model.name}`);
         setStatus(`Loading the ${model.name} ONNX q4 model with the browser WASM runtime; the first download may take a few minutes.`);
@@ -404,19 +411,22 @@
             ...history,
             { role: 'user', content: prompt }
           ];
+          const modelPrompt = formatChatPrompt(messages);
           const generationOptions = {
             max_new_tokens: settings.maxNewTokens,
             do_sample: true,
             temperature: 0.6,
             top_p: 0.95,
             top_k: 20,
-            tokenizer_encode_kwargs: { enable_thinking: false }
+            return_full_text: false
           };
-          const result = await generator(messages, generationOptions);
+          const result = await generator(modelPrompt, generationOptions);
           const generated = result[0]?.generated_text;
           const answer = Array.isArray(generated)
             ? generated.at(-1)?.content
-            : generated;
+            : typeof generated === 'string' && generated.startsWith(modelPrompt)
+              ? generated.slice(modelPrompt.length)
+              : generated;
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
           }
