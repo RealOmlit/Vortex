@@ -415,17 +415,26 @@
             ...history,
             { role: 'user', content: prompt }
           ];
+          const modelPrompt = generator.tokenizer.apply_chat_template(messages, {
+            chat_template: chatTemplate,
+            tokenize: false,
+            add_generation_prompt: true
+          });
+          if (typeof modelPrompt !== 'string' || !modelPrompt) {
+            throw new Error('The Qwen chat template did not produce a text prompt.');
+          }
           const generationOptions = {
             max_new_tokens: settings.maxNewTokens,
             do_sample: true,
             temperature: 0.6,
             top_p: 0.95,
-            top_k: 20
+            top_k: 20,
+            return_full_text: false
           };
-          const result = await generator(messages, generationOptions);
+          const result = await generator(modelPrompt, generationOptions);
           const generated = result[0]?.generated_text;
-          const answer = Array.isArray(generated)
-            ? generated.at(-1)?.content
+          const answer = typeof generated === 'string' && generated.startsWith(modelPrompt)
+            ? generated.slice(modelPrompt.length)
             : generated;
           if (typeof answer !== 'string' || !answer.trim()) {
             throw new Error('The model returned an empty response.');
