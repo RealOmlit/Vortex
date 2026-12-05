@@ -407,6 +407,7 @@
             .join('') + '<|im_start|>assistant\n<think>\n\n</think>\n\n';
           const generationOptions = {
             max_new_tokens: settings.maxNewTokens,
+            use_cache: false,
             do_sample: true,
             temperature: 0.6,
             top_p: 0.95,
