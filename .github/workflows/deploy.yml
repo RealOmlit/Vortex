@@ -24,6 +24,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Streaming/package-lock.json
+
+      - name: Build Streambert web UI
+        run: npm ci && npm run build
+        working-directory: Streaming
+
+      - name: Remove build dependencies
+        run: rm -rf node_modules
+        working-directory: Streaming
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
